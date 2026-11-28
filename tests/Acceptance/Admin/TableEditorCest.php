@@ -69,8 +69,10 @@ class TableEditorCest
         $I->dontSeeLogProblems();
     }
 
-    public function tryToEditVirtualTable(AcceptanceTester $I): void
+    public function tryToEditVirtualTable(AcceptanceTester $I, \Codeception\Scenario $scenario): void
     {
+        // FieldVirtualTable есть только в разделе расширения: фото отзыва каталога
+        $I->skipWithoutTable($scenario, 'review_file', 'Каталог');
         $I->runSql("INSERT INTO review SET product_id = 0, name = 'codecept', comment = 'Codecept review'");
         $reviewId = (int)$I->grabRowsFromSql("SELECT review_id FROM review WHERE name = 'codecept'")[0]['review_id'];
         $I->runSql('INSERT INTO review_file SET review_id = ?, path = ?', [$reviewId, '/codecept-1.webp']);
@@ -119,8 +121,9 @@ class TableEditorCest
         }
     }
 
-    public function tryToSeeVirtualTableNoticeOnNewRecord(AcceptanceTester $I): void
+    public function tryToSeeVirtualTableNoticeOnNewRecord(AcceptanceTester $I, \Codeception\Scenario $scenario): void
     {
+        $I->skipWithoutTable($scenario, 'review_file', 'Каталог');
         // строки ссылаются на запись: у новой записи — уведомление вместо таблицы
         $I->amOnPage('/admin/catalog/review/?action=form');
         $I->dontSeeErrors();

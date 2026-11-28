@@ -60,9 +60,11 @@ class FormFieldsCest
         $I->dontSeeLogProblems();
     }
 
-    public function tryToEditTags(AcceptanceTester $I): void
+    public function tryToEditTags(AcceptanceTester $I, \Codeception\Scenario $scenario): void
     {
-        // теги товара каталога: свой текст, удаление крестиком и Backspace (без сохранения)
+        // теги товара каталога: свой текст, удаление крестиком и Backspace (без сохранения); FieldTags в ядре
+        // и шаблоне не используется
+        $I->skipWithoutTable($scenario, 'catalog_product', 'Каталог');
         $I->amOnPage('/admin/catalog/product/?action=form');
         $field = '[data-sf-tags-input]:has(input[name="tags_prim"])';
         $text = $field . ' [data-sf-tags-text]';

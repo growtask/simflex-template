@@ -7,6 +7,10 @@
 
 ## [4.0.0] — не выпущена
 
+- Тесты проходят на чистом шаблоне без расширений. `AdminLayoutCest` создаёт свои страницы для проверок списка
+  (вместо страницы «Корзина» магазина и второй строки, которых в чистом шаблоне нет). Тесты полей ядра, которые
+  есть только в разделах каталога (`FormFieldsCest::tryToEditTags`, фильтр даты в `AdminLayoutCest`,
+  `FieldVirtualTable` в `TableEditorCest`), без каталога пропускаются — `AcceptanceTester::skipWithoutTable()`.
 - `simflex/file-manager` убран из `require`: файловый менеджер (1.0.0) и редактор texted ставятся с ядром
   (`simflex/core` требует `simflex/file-manager ^1.0` и `simflex/texted ^1.0`). Сайтам: строку
   `"simflex/file-manager": "dev-master"` из `composer.json` удалить, затем `composer update simflex/core`.
