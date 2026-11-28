@@ -13,6 +13,8 @@ class AdminLayoutCest
     private const LIST = '/admin/content/page';
     private const FORM = '/admin/content/page/?action=form&content_id=1';
     private const APPLY = '.edit-bar button[name="submit_apply"]';
+    /** Страница, которую тесты списка создают сами: в чистом шаблоне страница одна («Главная») */
+    private const PAGE_TITLE = 'Codecept страница';
 
     public function _before(AcceptanceTester $I): void
     {
@@ -44,6 +46,17 @@ class AdminLayoutCest
 
     public function tryToUseTableBar(AcceptanceTester $I): void
     {
+        // нужны минимум три строки: две выбранные из трёх — «выбрать все» отмечен частично
+        $this->createPage($I, 2);
+        try {
+            $this->useTableBar($I);
+        } finally {
+            $this->deletePage($I);
+        }
+    }
+
+    private function useTableBar(AcceptanceTester $I): void
+    {
         $I->amOnPage(self::LIST);
         $bar = '[data-sf-table-bar]';
         $I->seeElement($bar . ' [data-sf-list-action="delete"][disabled]');
@@ -70,6 +83,7 @@ class AdminLayoutCest
 
     public function tryToFilterInModalOnPhone(AcceptanceTester $I): void
     {
+        $this->createPage($I);
         $I->resizeWindow(414, 900);
         try {
             $I->amOnPage(self::LIST);
@@ -87,19 +101,21 @@ class AdminLayoutCest
             $I->waitForElement('.th-tags', 10);
             $I->see('Главная', '.th-tags');
             $I->see('Главная', '.table-list');
-            $I->dontSee('Корзина', '.table-list');
+            $I->dontSee(self::PAGE_TITLE, '.table-list');
             $I->click('.th-tags [data-sf-filter-reset] [data-sf-tag-remove]');
             $I->waitForElementNotVisible('.th-tags', 10);
-            $I->see('Корзина', '.table-list');
+            $I->see(self::PAGE_TITLE, '.table-list');
         } finally {
             $I->amOnPage(self::LIST . '?action=filterReset');
             $I->resizeWindow(1920, 1080);
+            $this->deletePage($I);
         }
     }
 
     public function tryToFilterColumnInMenu(AcceptanceTester $I): void
     {
         $filter = 'th.table-data-title [data-sf-th-filter]';
+        $this->createPage($I);
         try {
             $I->amOnPage(self::LIST . '?action=filterReset');
             // меню открывается кнопкой и закрывается по Esc
@@ -124,7 +140,7 @@ class AdminLayoutCest
             $I->waitForElement('.th-tags', 10);
             $I->see('Заголовок: Главная', '.th-tags');
             $I->seeElement($filter . ' .th-filter__count');
-            $I->dontSee('Корзина', '.table-list tbody');
+            $I->dontSee(self::PAGE_TITLE, '.table-list tbody');
 
             // значение списка — переключателем в меню
             $active = 'th.table-data-active [data-sf-th-filter]';
@@ -139,15 +155,17 @@ class AdminLayoutCest
             $I->waitForElementNotVisible($filter . ' .th-filter__count', 10);
             $I->dontSee('Заголовок:', '.th-tags');
             $I->see('Активно: Да', '.th-tags');
-            $I->see('Корзина', '.table-list tbody');
+            $I->see(self::PAGE_TITLE, '.table-list tbody');
         } finally {
             $I->amOnPage(self::LIST . '?action=filterReset');
+            $this->deletePage($I);
         }
     }
 
     public function tryToTypeOnlyDigitsInIntFilter(AcceptanceTester $I): void
     {
         $filter = 'th.table-data-content_id [data-sf-th-filter]';
+        $this->createPage($I);
         try {
             // в фильтре числа вводятся только цифры
             $I->amOnPage(self::LIST . '?action=filterReset');
@@ -159,15 +177,17 @@ class AdminLayoutCest
             // не цифры в адресе — фильтра нет, список целиком
             $I->amOnPage(self::LIST . '?filter[content_id]=abc');
             $I->dontSeeErrors();
-            $I->see('Корзина', '.table-list tbody');
+            $I->see(self::PAGE_TITLE, '.table-list tbody');
         } finally {
             $I->amOnPage(self::LIST . '?action=filterReset');
+            $this->deletePage($I);
         }
     }
 
-    public function tryToPickDateInFilterCalendar(AcceptanceTester $I): void
+    public function tryToPickDateInFilterCalendar(AcceptanceTester $I, \Codeception\Scenario $scenario): void
     {
-        // период в меню фильтра колонки даты: акции каталога, «Начало»
+        // период в меню фильтра колонки даты: акции каталога, «Начало» (в ядре и шаблоне фильтра даты нет)
+        $I->skipWithoutTable($scenario, 'catalog_sale', 'Каталог');
         $sales = '/admin/catalog/sale';
         $filter = 'th.table-data-start [data-sf-th-filter]';
         $toggle = $filter . ' .text-input:has([data-sf-date-range="from"]) [data-sf-date-toggle]';
@@ -271,6 +291,33 @@ class AdminLayoutCest
     }
 
     /** Отметить строку списка: чекбокс скрыт для WebDriver — щелчок скриптом */
+    /**
+     * Активные страницы для тестов списка: self::PAGE_TITLE и, если нужно больше, «… 2», «… 3»
+     * (убирает за собой deletePage())
+     */
+    private function createPage(AcceptanceTester $I, int $count = 1): void
+    {
+        $this->deletePage($I);
+        for ($i = 1; $i <= $count; $i++) {
+            $suffix = $i === 1 ? '' : '-' . $i;
+            $I->runSql(
+                "INSERT INTO content SET pid = NULL, active = 1, date = '2024-01-01', title = ?, alias = ?, path = ?,"
+                . " short = '', text = '', params = '', file = '', photo = '', template = '', npp = ?",
+                [
+                    self::PAGE_TITLE . ($i === 1 ? '' : ' ' . $i),
+                    'codecept-page' . $suffix,
+                    '/codecept-page' . $suffix,
+                    20 + $i,
+                ]
+            );
+        }
+    }
+
+    private function deletePage(AcceptanceTester $I): void
+    {
+        $I->runSql('DELETE FROM content WHERE title LIKE ?', [self::PAGE_TITLE . '%']);
+    }
+
     private function check(AcceptanceTester $I, int $index): void
     {
         $I->executeJS('document.querySelectorAll("[data-sf-row-select]")[arguments[0]].click()', [$index]);
