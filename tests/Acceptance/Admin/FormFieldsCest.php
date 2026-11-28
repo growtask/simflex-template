@@ -95,10 +95,14 @@ class FormFieldsCest
             $I->amOnPage(self::CONTENT_FORM);
             $uploader = '[data-sf-uploader]:has(input[name="photo"])';
             $I->executeJS('document.querySelector(arguments[0]).click()', [$uploader . ' [data-sf-uploader-library]']);
-            $I->waitForElementVisible('#sf-file-manager .file-tree-row[data-fm-path="/images"]', 10);
-            $I->click('#sf-file-manager .file-tree-row[data-fm-path="/images"]');
-            $I->waitForElementVisible('#sf-file-manager .file-card[data-fm-path="/images/codecept-library.png"]', 5);
-            $I->doubleClick('#sf-file-manager .file-card[data-fm-path="/images/codecept-library.png"]');
+            $I->waitForElementVisible('#sf-file-manager .fm-tree-row[data-fm-path="/images"]', 10);
+            $I->click('#sf-file-manager .fm-tree-row[data-fm-path="/images"]');
+            $card = '#sf-file-manager .fm-card[data-fm-path="/images/codecept-library.png"]';
+            $I->waitForElementVisible($card, 15);
+            // выбор — галочкой карточки и «Готово»
+            $I->click($card . ' .fm-card__check');
+            $I->click('#sf-file-manager [data-fm-action="done"]');
+            $I->waitForElementNotVisible('#sf-file-manager', 5);
             $I->waitForJS('return document.querySelector(\'input[name="photo"]\').value.includes("/uf/images/content/source/")', 10);
             $name = basename($I->grabValueFrom('input[name="photo"]'));
             $I->assertNotSame('codecept-library.png', $name);
