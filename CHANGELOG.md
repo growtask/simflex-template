@@ -7,6 +7,9 @@
 
 ## [4.0.0] — не выпущена
 
+- `simflex/file-manager` убран из `require`: файловый менеджер (1.0.0) и редактор texted ставятся с ядром
+  (`simflex/core` требует `simflex/file-manager ^1.0` и `simflex/texted ^1.0`). Сайтам: строку
+  `"simflex/file-manager": "dev-master"` из `composer.json` удалить, затем `composer update simflex/core`.
 - `Unit/Core/FileManagerTest`: пакет `simflex/file-manager` без ядра — свой запрос, ответ `process()`, только POST
   со своего сайта с токеном, корень и системные папки не удаляются, без доступа — 401.
 - `Admin/FileManagerCest::tryToDeleteOnlyWhatIsShown`: системные папки не удаляются, не переименовываются и не
