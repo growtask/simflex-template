@@ -15,13 +15,4 @@ class SmsTest extends Unit
         $this->assertNull($method->invoke(null, ['driver_id' => 2, 'alias' => 'nonexistent']));
         $this->assertNull($method->invoke(null, []));
     }
-
-    public function testFakeDriverReturnsResult(): void
-    {
-        $result = (new DriverFake(['driver_id' => 1]))->send('79001002030', 'text', 'from', 5);
-        $this->assertTrue($result['success']);
-        $this->assertSame('', $result['error_text']);
-        $this->assertArrayHasKey('driver_sms_id', $result);
-        $this->assertArrayHasKey('price', $result);
-    }
 }

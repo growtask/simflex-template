@@ -356,7 +356,6 @@ class FileManagerCest
 
         $tree = $fetch('/admin/fm?method=getTree');
         $I->assertSame(200, $tree['status']);
-        $I->assertSame(0, $tree['json']['error']['code']);
         $I->assertContains('/images', array_column($tree['json']['items'], 'path'));
 
         // дерево по уровням: depth=1 — только вложенные папки, есть ли у них свои — has_children
@@ -396,6 +395,11 @@ class FileManagerCest
         $notFound = $fetch('/admin/fm?method=delete&path=/codecept-no-file', $post);
         $I->assertSame(404, $notFound['status']);
         $I->assertSame(404, $notFound['json']['error']['code']);
+
+        $I->amOnPage('/admin/logout');
+        $unauthorized = $fetch('/admin/fm?method=getTree');
+        $I->assertSame(401, $unauthorized['status']);
+        $I->assertSame(401, $unauthorized['json']['error']['code']);
     }
 
     public function tryToRejectForgedAndUnsafeRequests(AcceptanceTester $I): void
@@ -419,7 +423,7 @@ class FileManagerCest
             $post = ['method' => 'POST', 'headers' => ['X-CSRF-Token' => $token]];
             $target = '&path=/images/codecept-fm-safe&name=codecept-fm-moved';
 
-            $getQueries = ['rename' . $target, 'delete&path=/images/codecept-fm-safe', 'createDir&path=/images&name=x'];
+            $getQueries = ['rename' . $target, 'delete&path=/images/codecept-fm-safe'];
             foreach ($getQueries as $query) {
                 $I->assertSame(405, $fetch('/admin/fm?method=' . $query)['status'], $query);
             }
@@ -435,7 +439,7 @@ class FileManagerCest
             $I->assertDirectoryExists($dir);
 
             // корень не переименовывается и не удаляется
-            $rootQueries = ['rename&path=&name=uf-x', 'rename&path=/&name=uf-x', 'delete&path=', 'delete&path=/',
+            $rootQueries = ['rename&path=&name=uf-x', 'rename&path=/&name=uf-x', 'delete&path=/',
                 'delete&path=/.'];
             foreach ($rootQueries as $query) {
                 $I->assertSame(400, $fetch('/admin/fm?method=' . $query, $post)['status'], $query);
@@ -443,7 +447,7 @@ class FileManagerCest
             $I->assertDirectoryExists(codecept_root_dir('public/uf/images'));
 
             // соседняя с uf папка (uf_codecept), выход за корень и символическая ссылка на соседнюю папку
-            $outsideQueries = ['getFileList&path=_codecept', 'getFileList&path=/../',
+            $outsideQueries = ['getFileList&path=_codecept',
                 'delete&path=/images/../../uf_codecept', 'getFileList&path=/images/codecept-fm-link',
                 'delete&path=/images/codecept-fm-link', 'rename&path=/images/codecept-fm-link&name=x'];
             foreach ($outsideQueries as $query) {

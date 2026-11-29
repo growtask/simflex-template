@@ -46,7 +46,7 @@ class PrivilegeCest
         $I->dontSeeLogProblems();
     }
 
-    public function tryToSwitchOffPrivilegeInList(AcceptanceTester $I): void
+    public function tryToSwitchPrivilegeInList(AcceptanceTester $I): void
     {
         $I->loginAsDev();
         $I->amOnPage('/admin/admin/privilege');
@@ -56,15 +56,7 @@ class PrivilegeCest
         // после перезагрузки страница показывает переключённое значение
         $I->amOnPage('/admin/admin/privilege');
         $I->dontSeeCheckboxIsChecked('tr[data-privilege="manager"] input');
-        $I->dontSeeLogProblems();
-    }
 
-    public function tryToSwitchOnPrivilegeInList(AcceptanceTester $I): void
-    {
-        $I->runSql("INSERT INTO user_privilege SET name = 'manager', active = 0");
-        $I->loginAsDev();
-        $I->amOnPage('/admin/admin/privilege');
-        $I->dontSeeCheckboxIsChecked('tr[data-privilege="manager"] input');
         $I->click('tr[data-privilege="manager"] .privilege-table__switch');
         $this->waitForRows($I, [['name' => 'manager', 'active' => 1]]);
 

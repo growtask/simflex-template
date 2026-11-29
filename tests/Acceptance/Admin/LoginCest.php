@@ -12,6 +12,7 @@ class LoginCest
     private const LOGIN = 'codecept_noadmin';
     private const ROLE_ALIAS = 'codecept_noadmin';
     private const PASSWORD_LOGIN = 'codecept-password-login';
+    private const UNDERSCORE_LOGIN = 'codecept_underscore';
     private const PASSWORD = 'example-test-password';
 
     public function _before(AcceptanceTester $I): void
@@ -98,6 +99,13 @@ class LoginCest
         $I->assertTrue(password_verify(self::PASSWORD, $row['password']));
     }
 
+    public function tryToLoginWithUnderscore(AcceptanceTester $I): void
+    {
+        $this->createPasswordUser($I, password_hash(self::PASSWORD, PASSWORD_DEFAULT), self::UNDERSCORE_LOGIN);
+        $this->loginAsPasswordUser($I, self::UNDERSCORE_LOGIN, (string)(getenv('ADMIN_PATH') ?: '/admin'));
+        $I->seeElementInDOM('.menu-account__name');
+    }
+
     public function tryToLoginWithPasswordHashAndRememberSession(AcceptanceTester $I): void
     {
         $passwordHash = password_hash(self::PASSWORD, PASSWORD_DEFAULT);
@@ -155,19 +163,22 @@ class LoginCest
         $I->dontSeeLogProblems();
     }
 
-    private function createPasswordUser(AcceptanceTester $I, string $passwordHash): void
+    private function createPasswordUser(AcceptanceTester $I, string $passwordHash, string $login = self::PASSWORD_LOGIN): void
     {
         $I->runSql(
             "INSERT INTO user (role_id, active, login, password, name, code)
              SELECT role_id, 1, ?, ?, 'Codecept password user', '' FROM user_role WHERE alias = 'admin'",
-            [self::PASSWORD_LOGIN, $passwordHash]
+            [$login, $passwordHash]
         );
     }
 
-    private function loginAsPasswordUser(AcceptanceTester $I): void
-    {
-        $I->amOnPage('/admin');
-        $I->fillField('login[login]', self::PASSWORD_LOGIN);
+    private function loginAsPasswordUser(
+        AcceptanceTester $I,
+        string $login = self::PASSWORD_LOGIN,
+        string $adminPath = '/admin'
+    ): void {
+        $I->amOnPage($adminPath);
+        $I->fillField('login[login]', $login);
         $I->fillField('login[password]', self::PASSWORD);
         $I->click('Войти');
         $I->waitForElement('.menu', 10);
@@ -175,7 +186,7 @@ class LoginCest
 
     private function cleanup(AcceptanceTester $I): void
     {
-        $I->runSql('DELETE FROM user WHERE login IN (?, ?)', [self::LOGIN, self::PASSWORD_LOGIN]);
+        $I->runSql('DELETE FROM user WHERE login IN (?, ?, ?)', [self::LOGIN, self::PASSWORD_LOGIN, self::UNDERSCORE_LOGIN]);
         $I->runSql('DELETE p FROM user_role_privilege p JOIN user_role r USING(role_id) WHERE r.alias = ?', [self::ROLE_ALIAS]);
         $I->runSql('DELETE FROM user_role WHERE alias = ?', [self::ROLE_ALIAS]);
     }

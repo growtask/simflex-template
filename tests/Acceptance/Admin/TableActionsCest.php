@@ -59,7 +59,9 @@ class TableActionsCest
         $enum = $this->fetchJson($I, self::SECTION . '?action=change_enum&field=nothing&menu_id=1', 'POST');
         $I->assertSame(404, $enum['status']);
 
-        $validate = $this->fetchJson($I, self::SECTION . '?action=validate', 'POST');
+        $validateUrl = self::SECTION . '?action=validate';
+        $I->assertSame(403, $this->fetchJson($I, $validateUrl, 'POST', withToken: false)['status']);
+        $validate = $this->fetchJson($I, $validateUrl, 'POST');
         $I->assertSame(200, $validate['status']);
         $I->assertArrayHasKey('valid', $validate['body']);
         $I->assertSame(0, $validate['body']['error']['code']);
@@ -188,15 +190,18 @@ class TableActionsCest
     /**
      * @return array{status: int, body: array<string, mixed>}
      */
-    private function fetchJson(AcceptanceTester $I, string $url, string $method = 'GET'): array
+    private function fetchJson(AcceptanceTester $I, string $url, string $method = 'GET', bool $withToken = true): array
     {
         $answer = $I->executeAsyncJS(
             'const done = arguments[arguments.length - 1];
-            fetch(arguments[0], {method: arguments[1], credentials: "same-origin",
-                headers: {"X-Requested-With": "XMLHttpRequest", "X-CSRF-Token": window.sfAdmin.getCsrfToken()}})
+            const headers = {"X-Requested-With": "XMLHttpRequest"};
+            if (arguments[2]) {
+                headers["X-CSRF-Token"] = window.sfAdmin.getCsrfToken();
+            }
+            fetch(arguments[0], {method: arguments[1], credentials: "same-origin", headers})
                 .then(r => r.text().then(body => done({status: r.status, body})))
                 .catch(e => done({status: 0, body: String(e)}));',
-            [$url, $method]
+            [$url, $method, $withToken]
         );
         $answer['body'] = json_decode($answer['body'], true) ?? [];
 
