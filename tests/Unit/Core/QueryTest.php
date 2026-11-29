@@ -61,6 +61,35 @@ class QueryTest extends Unit
         }
     }
 
+    public function testWhereKeepsBothValuesForRepeatedColumn(): void
+    {
+        $where = new Where(['active' => 1]);
+        $where->add(['active' => 2]);
+
+        $this->assertSame('WHERE `active` = :id_0 AND `active` = :id_1', $where->toString());
+        $this->assertSame(['id_0' => 1, 'id_1' => 2], $where->getBinds());
+    }
+
+    public function testQueryScopesBindingsAcrossConditionsAndUnion(): void
+    {
+        $having = new Where(['active' => 2]);
+        $having->add(['active' => 3]);
+        $query = (new AQ())->from('test_table')->select('active')
+            ->leftJoin('test_join', 'id', '.table_id', ['active' => 4])
+            ->where(['active' => 1])->groupBy('active')->having($having)
+            ->unionAll((new AQ())->from('test_other')->select('active')->where(['active' => 5]));
+
+        $sql = $query->build();
+        preg_match_all('/:([a-z_0-9]+)/', $sql, $placeholders);
+        $this->assertSame(array_keys($query->getBinds()), $placeholders[1]);
+        $this->assertSame([4, 1, 2, 3, 5], array_values($query->getBinds()));
+        $this->assertSame($sql, $query->build());
+
+        $query->where('active IS NOT NULL');
+        $query->build();
+        $this->assertSame([4, 2, 3, 5], array_values($query->getBinds()));
+    }
+
     public function testExprOrAcceptsArrayOfConditions(): void
     {
         $this->assertSame('(`a` IS NULL OR b > 1)', (string)new ExprOr(['a' => null, new Expr('b > 1')]));
