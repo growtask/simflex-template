@@ -147,6 +147,7 @@ class QueryTest extends Unit
 
     public function testGroupByHavingAndUnionAll(): void
     {
+        $this->mockDb();
         $variants = (new AQ())->from('catalog_product_variant', 'pv')
             ->select('pv.product_id, COUNT(*) AS cnt')
             ->where(['pv.is_active' => 1])
