@@ -46,14 +46,18 @@ class TableActionsCest
     {
         $I->amOnPage(self::SECTION);
 
-        $npp = $this->fetchJson($I, self::SECTION . '?action=change_npp&field=npp&menu_id=0&val=1');
+        $unknown = $this->fetchJson($I, self::SECTION . '?action=unlisted');
+        $I->assertSame(404, $unknown['status']);
+
+        $npp = $this->fetchJson($I, self::SECTION . '?action=change_npp&field=npp&menu_id=0&val=1', 'POST');
         $I->assertSame(200, $npp['status']);
         $I->assertSame(['code' => 0, 'message' => ''], $npp['body']['error']);
 
-        $missing = $this->fetchJson($I, self::SECTION . '?action=change_npp&field=nothing&menu_id=1&val=1');
+        $missing = $this->fetchJson($I, self::SECTION . '?action=change_npp&field=nothing&menu_id=1&val=1', 'POST');
         $I->assertSame(404, $missing['status']);
         $I->assertSame('Поле не найдено', $missing['body']['error']['message']);
-        $I->assertSame(404, $this->fetchJson($I, self::SECTION . '?action=change_enum&field=nothing&menu_id=1')['status']);
+        $enum = $this->fetchJson($I, self::SECTION . '?action=change_enum&field=nothing&menu_id=1', 'POST');
+        $I->assertSame(404, $enum['status']);
 
         $validate = $this->fetchJson($I, self::SECTION . '?action=validate', 'POST');
         $I->assertSame(200, $validate['status']);
@@ -178,12 +182,7 @@ class TableActionsCest
 
     private function fetch(AcceptanceTester $I, string $url): void
     {
-        $status = $I->executeAsyncJS(
-            'const done = arguments[arguments.length - 1];
-            fetch(arguments[0], {credentials: "same-origin"}).then(r => done(r.status)).catch(() => done(0));',
-            [$url]
-        );
-        $I->assertSame(200, $status, $url);
+        $I->assertSame(200, $this->fetchJson($I, $url, 'POST')['status'], $url);
     }
 
     /**
@@ -194,7 +193,7 @@ class TableActionsCest
         $answer = $I->executeAsyncJS(
             'const done = arguments[arguments.length - 1];
             fetch(arguments[0], {method: arguments[1], credentials: "same-origin",
-                headers: {"X-Requested-With": "XMLHttpRequest"}})
+                headers: {"X-Requested-With": "XMLHttpRequest", "X-CSRF-Token": window.sfAdmin.getCsrfToken()}})
                 .then(r => r.text().then(body => done({status: r.status, body})))
                 .catch(e => done({status: 0, body: String(e)}));',
             [$url, $method]

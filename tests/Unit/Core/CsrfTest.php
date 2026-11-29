@@ -9,6 +9,8 @@ use DomainException;
 use Simflex\Core\Auth\SessionStorage;
 use Simflex\Core\Http\Csrf;
 use Simflex\Core\Http\Request;
+use Simflex\Core\Kernel;
+use Simflex\Core\System\Container;
 use Simflex\Core\System\Session;
 
 final class CsrfTest extends Unit
@@ -65,6 +67,29 @@ final class CsrfTest extends Unit
         $server = ['REQUEST_METHOD' => 'POST', 'HTTP_X_CSRF_TOKEN' => $token];
         $this->assertTrue(Csrf::isValid(Request::create('/', server: $server)));
         $this->assertFalse(Csrf::isValid(Request::create('/', post: ['csrf' => 'wrong'], server: $server)));
+    }
+
+    public function testAdminPostRequiresSessionTokenBeforeDispatch(): void
+    {
+        $kernel = (new \ReflectionClass(Kernel::class))->newInstanceWithoutConstructor();
+        $check = new \ReflectionMethod(Kernel::class, 'getAdminCsrfRejection');
+        $token = Csrf::token();
+        $config = Container::getConfig();
+        $adminPath = $config->adminPath;
+        $config->adminPath = 'admin';
+        try {
+            foreach (['save', 'delete', 'boolChange', 'copy', 'change_npp', 'upload_file'] as $action) {
+                $path = '/admin/test?action=' . $action;
+                $missing = Request::create($path, server: ['REQUEST_METHOD' => 'POST']);
+                $this->assertSame(403, $check->invoke($kernel, $missing)?->getStatusCode(), $action);
+                $withField = Request::create($path, post: [Csrf::FIELD => $token]);
+                $this->assertNull($check->invoke($kernel, $withField), $action);
+                $withHeader = Request::create($path, server: ['REQUEST_METHOD' => 'POST', 'HTTP_X_CSRF_TOKEN' => $token]);
+                $this->assertNull($check->invoke($kernel, $withHeader), $action);
+            }
+        } finally {
+            $config->adminPath = $adminPath;
+        }
     }
 
     public function testLoginAndLogoutInvalidatePreviousToken(): void
