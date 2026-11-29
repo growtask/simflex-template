@@ -44,6 +44,19 @@ class AuthTest extends Unit
             });
             $source = new StandardPasswordNoticeSource();
             $otherHash = Password::hash('safe-fixture-password');
+            Privilege::reset();
+            $this->mockRows([]);
+            $this->assertTrue(Privilege::isActive(Privilege::ADMIN));
+            $this->mockRows([['password' => $otherHash]], $customerQueries);
+            $this->assertSame([], $source->getNotices());
+            [$query, $values] = $customerQueries[0];
+            $this->assertStringContainsString("password <> ''", $query);
+            $this->assertStringContainsString('`user`.`active` =', $query);
+            $this->assertStringContainsString('user.role_id IN (SELECT role_id FROM user_role WHERE active = 1)', $query);
+            $this->assertStringContainsString('FROM user_privilege_personal', $query);
+            $this->assertStringContainsString('FROM user_role_privilege', $query);
+            $this->assertSame(['admin', 'dev', 'admin', 'dev', 1], array_values($values));
+
             $this->mockRows([['password' => $otherHash], ['password' => Password::hash('12345')]]);
             $this->assertSame('standard_passwords', $source->getNotices()[0]->key);
 
@@ -55,6 +68,7 @@ class AuthTest extends Unit
             $this->assertSame([], $source->getNotices());
         } finally {
             Container::set('user', $user);
+            Privilege::reset();
             Session::set(StandardPasswordNoticeSource::SESSION_KEY, $previous);
             restore_error_handler();
         }

@@ -106,6 +106,19 @@ class LoginCest
         $I->seeElementInDOM('.menu-account__name');
     }
 
+    public function tryToUpgradeSha512CryptPassword(AcceptanceTester $I): void
+    {
+        $oldHash = crypt(self::PASSWORD, '$6$codecept$');
+        $I->assertStringStartsWith('$6$', $oldHash);
+        $this->createPasswordUser($I, $oldHash);
+        $this->loginAsPasswordUser($I);
+
+        $hash = $I->grabRowsFromSql('SELECT password FROM user WHERE login = ?', [self::PASSWORD_LOGIN])[0]['password'];
+        $I->assertNotSame($oldHash, $hash);
+        $I->assertTrue(password_verify(self::PASSWORD, $hash));
+        $I->assertFalse(password_needs_rehash($hash, PASSWORD_DEFAULT));
+    }
+
     public function tryToLoginWithPasswordHashAndRememberSession(AcceptanceTester $I): void
     {
         $passwordHash = password_hash(self::PASSWORD, PASSWORD_DEFAULT);
