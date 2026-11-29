@@ -10,7 +10,7 @@ return new class () implements \Simflex\Core\DB\Migration {
     {
         $s->createTable('user', function (Schema\Table $c) {
             $c->id('user_id');
-            $c->integer('role_id')->foreignKey('user_role')->setDefault(3);
+            $c->integer('role_id')->setNull(false)->foreignKey('user_role')->setDefault(3);
             $c->boolean('active')->setDefault(1);
             $c->string('login')->unique(true);
             $c->string('password');
