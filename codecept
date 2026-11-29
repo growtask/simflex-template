@@ -1,2 +1,2 @@
 #!/bin/bash
-php vendor/bin/codecept $@
+exec php vendor/bin/codecept "$@"
