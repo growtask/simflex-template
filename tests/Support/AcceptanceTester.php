@@ -56,11 +56,18 @@ class AcceptanceTester extends \Codeception\Actor
     /**
      * Проверяет, что за тест в лог не попало ничего уровня warning и выше (лог очищается перед каждым тестом)
      */
-    public function dontSeeLogProblems(): void
+    public function dontSeeLogProblems(?string $expectedWarning = null): void
     {
         clearstatcache();
         $file = $this->logFile();
         $log = is_file($file) ? (string)file_get_contents($file) : '';
+
+        if ($expectedWarning !== null) {
+            $pattern = '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \[warning\] '
+                . preg_quote($expectedWarning, '/') . '[^\r\n]*\R?/m';
+            $log = (string)preg_replace($pattern, '', $log, 1, $matched);
+            $this->assertSame(1, $matched, "Expected warning in $file: $expectedWarning");
+        }
 
         foreach (['[error]', '[critical]', '[emergency]', '[warning]'] as $level) {
             $this->assertStringNotContainsString($level, $log, "Found $level in $file");

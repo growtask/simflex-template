@@ -23,8 +23,8 @@ class PrivilegeAssignCest
     {
         // разработчик видит эти разделы (MenuCest), администратор — нет
         $I->loginAsAdmin();
-        $I->dontSee('Привилегии ролей');
-        $I->dontSee('Персональные привилегии');
+        $I->dontSeeElementInDOM('a[href="/admin/admin/role_privilege"]');
+        $I->dontSeeElementInDOM('a[href="/admin/admin/privilege_personal"]');
         $I->dontSeeLogProblems();
     }
 

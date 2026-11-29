@@ -17,6 +17,8 @@ class SiteCest
         $I->seeElementInDOM('head title');
         $I->seeElementInDOM('head meta[charset]');
         $I->seeElementInDOM('body script[src]');
+        $I->see('Наши преимущества', 'main h2');
+        $I->see('Проверенное ядро и тесты.', 'main');
         $I->dontSeeLogProblems();
     }
 
