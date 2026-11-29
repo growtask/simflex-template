@@ -1,0 +1,21 @@
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d app db selenium
+# Семь локальных клонов пакетов лежат рядом с шаблоном, как ссылки из vendor/simflex.
+# Сам шаблон подключает основной docker-compose.yml.
+x-local-packages: &local-packages
+  - ../simflex-core:/var/www/simflex-core
+  - ../simflex-file-manager:/var/www/simflex-file-manager
+  - ../simflex-texted:/var/www/simflex-texted
+  - ../catalog:/var/www/catalog
+  - ../ecom:/var/www/ecom
+  - ../user:/var/www/user
+  - ../blog:/var/www/blog
+
+services:
+  app:
+    volumes: *local-packages
+  cron:
+    volumes: *local-packages
+  db:
+    ports: !reset []
+  selenium:
+    ports: !reset []
