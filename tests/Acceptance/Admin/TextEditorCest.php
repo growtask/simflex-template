@@ -159,6 +159,9 @@ JS);
 
         $folder = codecept_root_dir('public/uf/images/content/1');
         $before = is_dir($folder) ? scandir($folder) : [];
+        $adminId = (int)$I->grabRowsFromSql("SELECT user_id FROM user WHERE login = 'admin'")[0]['user_id'];
+        $rateFile = sys_get_temp_dir() . '/ted-rate/' . hash('sha256', 'upload|user:' . $adminId) . '.json';
+        $requestedAt = microtime(true);
         $result = $I->executeAsyncJS(<<<'JS'
 const [base64, done] = arguments;
 const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
@@ -172,6 +175,9 @@ JS, [base64_encode((string)file_get_contents(codecept_data_dir('upload.png')))])
             $I->assertArrayNotHasKey('error', $result);
             $I->assertMatchesRegularExpression('~^/uf/images/content/1/codecept-kartinka(-\d+)?\.webp$~', $result['url']);
             $I->assertFileExists(codecept_root_dir('public' . $result['url']));
+            $I->assertFileExists($rateFile);
+            $requests = json_decode((string)file_get_contents($rateFile), true, flags: JSON_THROW_ON_ERROR);
+            $I->assertGreaterThanOrEqual($requestedAt, end($requests));
         } finally {
             foreach ($created as $name) {
                 unlink($folder . '/' . $name);
