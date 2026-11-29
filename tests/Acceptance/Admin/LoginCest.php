@@ -148,19 +148,7 @@ class LoginCest
 
     public function tryToRejectPasswordLoginOfDisabledUserOrRole(AcceptanceTester $I): void
     {
-        $I->runSql(
-            "INSERT INTO user_role SET privilege = 'admin', active = 1, name = 'Codecept login role', alias = ?",
-            [self::ROLE_ALIAS]
-        );
-        $I->runSql(
-            "INSERT INTO user_role_privilege (role_id, privilege) SELECT role_id, 'admin' FROM user_role WHERE alias = ?",
-            [self::ROLE_ALIAS]
-        );
-        $I->runSql(
-            "INSERT INTO user (role_id, active, login, password, name, code)
-             SELECT role_id, 0, ?, ?, 'Codecept password user', '' FROM user_role WHERE alias = ?",
-            [self::PASSWORD_LOGIN, password_hash(self::PASSWORD, PASSWORD_DEFAULT), self::ROLE_ALIAS]
-        );
+        $this->createAdminWithTestRole($I);
         foreach ([[0, 1], [1, 0]] as [$activeUser, $activeRole]) {
             $I->runSql('UPDATE user SET active = ? WHERE login = ?', [$activeUser, self::PASSWORD_LOGIN]);
             $I->runSql('UPDATE user_role SET active = ? WHERE alias = ?', [$activeRole, self::ROLE_ALIAS]);
@@ -172,6 +160,66 @@ class LoginCest
             $I->dontSeeElement('.menu');
         }
         $I->dontSeeLogProblems();
+    }
+
+    public function tryToStopAuthenticatingAfterUserOrRoleDeactivation(AcceptanceTester $I): void
+    {
+        $this->createAdminWithTestRole($I);
+        $basic = [CURLOPT_USERPWD => self::PASSWORD_LOGIN . ':' . self::PASSWORD, CURLOPT_HTTPAUTH => CURLAUTH_BASIC];
+        $I->assertStringContainsString('class="menu__groups"', $this->requestAdmin($basic));
+
+        foreach ([[0, 1], [1, 0]] as [$activeUser, $activeRole]) {
+            $I->runSql('UPDATE user SET active = 1 WHERE login = ?', [self::PASSWORD_LOGIN]);
+            $I->runSql('UPDATE user_role SET active = 1 WHERE alias = ?', [self::ROLE_ALIAS]);
+            $I->resetCookie('PHPSESSID');
+            $I->resetCookie('asft');
+            $this->loginAsPasswordUser($I);
+            $cookie = (string)$I->grabCookie('asft');
+            $I->assertNotEmpty($cookie);
+            $I->resetCookie('asft');
+
+            $I->runSql('UPDATE user SET active = ? WHERE login = ?', [$activeUser, self::PASSWORD_LOGIN]);
+            $I->runSql('UPDATE user_role SET active = ? WHERE alias = ?', [$activeRole, self::ROLE_ALIAS]);
+
+            $I->amOnPage('/admin');
+            $I->seeElement('input[name="login[login]"]');
+            $I->dontSeeElement('.menu');
+
+            $remember = $this->requestAdmin([CURLOPT_COOKIE => 'asft=' . $cookie]);
+            $I->assertStringContainsString('name="login[login]"', $remember);
+            $I->assertStringNotContainsString('set-cookie: asft=', strtolower($remember));
+            $I->assertStringContainsString('name="login[login]"', $this->requestAdmin($basic));
+        }
+        $I->dontSeeLogProblems();
+    }
+
+    private function requestAdmin(array $options): string
+    {
+        $curl = curl_init('http://simflex-site/admin');
+        curl_setopt_array($curl, $options + [CURLOPT_HEADER => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+        $response = curl_exec($curl);
+        if (!is_string($response)) {
+            throw new \RuntimeException(curl_error($curl));
+        }
+
+        return $response;
+    }
+
+    private function createAdminWithTestRole(AcceptanceTester $I): void
+    {
+        $I->runSql(
+            "INSERT INTO user_role SET privilege = 'admin', active = 1, name = 'Codecept login role', alias = ?",
+            [self::ROLE_ALIAS]
+        );
+        $I->runSql(
+            "INSERT INTO user_role_privilege (role_id, privilege) SELECT role_id, 'admin' FROM user_role WHERE alias = ?",
+            [self::ROLE_ALIAS]
+        );
+        $I->runSql(
+            "INSERT INTO user (role_id, active, login, password, name, code)
+             SELECT role_id, 1, ?, ?, 'Codecept password user', '' FROM user_role WHERE alias = ?",
+            [self::PASSWORD_LOGIN, password_hash(self::PASSWORD, PASSWORD_DEFAULT), self::ROLE_ALIAS]
+        );
     }
 
     public function tryToOpenAdminWithoutAdminPrivilege(AcceptanceTester $I): void
