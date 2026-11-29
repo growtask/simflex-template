@@ -78,7 +78,7 @@ class PrivilegeCest
         $I->loginAsDev();
         $I->amOnPage('/admin/admin/privilege');
         $I->executeJS(
-            "window.__status = null; fetch('?action=switch', {method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'},"
+            "window.__status = null; fetch('?action=switch', {method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': window.sfAdmin.getCsrfToken()},"
             . " body: new URLSearchParams({name: 'dev', active: '0'})}).then(r => { window.__status = r.status; })"
         );
         $I->waitForJS('return window.__status !== null;', 10);

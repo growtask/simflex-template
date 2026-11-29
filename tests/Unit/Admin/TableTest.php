@@ -14,8 +14,11 @@ use Simflex\Core\Admin\Table\Presets\MultiKeyField;
 use Simflex\Core\Admin\Table\Repository;
 use Simflex\Core\Admin\Table\Table;
 use Simflex\Core\Http\Request;
+use Simflex\Core\Http\Html\HtmlResponse;
+use Simflex\Core\Http\Api\ApiException;
 use Simflex\Core\System\Container;
 use Simflex\Core\System\ModelBase;
+use Simflex\Core\System\Settings;
 use Tests\Support\AlertState;
 use Tests\Support\MockDb;
 
@@ -58,6 +61,80 @@ class TableTest extends Unit
         Container::set('request', Request::create('/admin/test', $get, $post, $files));
     }
 
+    public function testPostOnlyActionsRejectGetBeforeInitializingTable(): void
+    {
+        $response = Container::getResponse();
+        try {
+            foreach (['save', 'delete', 'boolChange', 'copy', 'change_npp', 'upload_file'] as $action) {
+                $this->setRequest(['action' => $action]);
+                $rejection = new HtmlResponse();
+                Container::set('response', $rejection);
+                $table = new class () extends Table {
+                    public static function getFields(): array
+                    {
+                        throw new \LogicException('Таблица не должна открываться для отклонённого запроса');
+                    }
+                };
+                $this->assertSame('', $table->content(), $action);
+                $this->assertSame(405, $rejection->getStatusCode(), $action);
+            }
+        } finally {
+            Container::set('response', $response);
+        }
+    }
+
+    public function testContentDispatchesOnlyRegisteredActions(): void
+    {
+        $response = Container::getResponse();
+        $settings = new \ReflectionProperty(Settings::class, 'values');
+        $previousSettings = $settings->getValue();
+        $settings->setValue(null, ['error404' => 'Страница не найдена']);
+        try {
+            foreach ([
+                'label' => [200, 'Раздел'],
+                'getLabel' => [404, 'Страница не найдена'],
+                'missing' => [404, 'Страница не найдена'],
+                'vtLabel' => [405, ''],
+            ] as $action => [$status, $content]) {
+                $this->setRequest(['action' => $action]);
+                $currentResponse = new HtmlResponse();
+                Container::set('response', $currentResponse);
+                $table = new class () extends Table {
+                    public function __construct()
+                    {
+                        parent::__construct();
+                        $this->actionHandlers['label'] = ['method' => 'getLabel'];
+                        $this->actionHandlers['vtLabel'] = ['method' => 'vtLabel'];
+                    }
+
+                    public static function getFields(): array
+                    {
+                        return [];
+                    }
+
+                    protected function initTable(): void
+                    {
+                    }
+
+                    public function getLabel(): string
+                    {
+                        return 'Раздел';
+                    }
+
+                    public function vtLabel(): string
+                    {
+                        return 'Виртуальная таблица';
+                    }
+                };
+                $this->assertSame($content, $table->content(), $action);
+                $this->assertSame($status, $currentResponse->getStatusCode(), $action);
+            }
+        } finally {
+            $settings->setValue(null, $previousSettings);
+            Container::set('response', $response);
+        }
+    }
+
     public function testIdsAreNormalized(): void
     {
         $this->setRequest(['ids' => '1,0,2,invalid,3']);
@@ -92,6 +169,64 @@ class TableTest extends Unit
 
         $this->makeTable(['title' => $this->makeField('title')])->saveGroup();
         $this->assertTrue(Alert::hasErrors());
+    }
+
+    public function testSaveWithoutRequiredPermissionDoesNotWrite(): void
+    {
+        $this->mockDb()->expects($this->never())->method('query');
+        $response = Container::getResponse();
+        try {
+            foreach ([
+                'canAdd' => ['title' => 'Новая запись'],
+                'canEdit' => ['id' => 1, 'title' => 'Правка записи'],
+                'canEditGroup' => ['group_ids' => '1,2', 'set' => ['title' => 1], 'title' => 'Правка группы'],
+            ] as $permission => $post) {
+                $this->setRequest(post: $post);
+                $table = $this->makeTable(['title' => $this->makeField('title')]);
+                (new \ReflectionProperty(Table::class, $permission))->setValue($table, false);
+                $rejection = new HtmlResponse();
+                Container::set('response', $rejection);
+                $this->assertFalse($table->save(), $permission);
+                $this->assertSame(403, $rejection->getStatusCode(), $permission);
+            }
+        } finally {
+            Container::set('response', $response);
+        }
+    }
+
+    public function testEditActionsRequirePermissionBeforeInitializingTable(): void
+    {
+        $this->mockDb()->expects($this->never())->method('query');
+        foreach (['boolChange', 'change_npp', 'change_enum', 'delete_field'] as $action) {
+            $this->setRequest(['action' => $action], ['field' => 'title']);
+            $table = $this->getMockBuilder(Table::class)->onlyMethods(['getFields', 'initTable', 'sendJson'])->getMock();
+            (new \ReflectionProperty(Table::class, 'canEdit'))->setValue($table, false);
+            $table->expects($this->never())->method('initTable');
+            $table->expects($this->once())->method('sendJson')
+                ->willReturnCallback(static fn(\Closure $handler) => $handler());
+
+            try {
+                $table->content();
+                $this->fail('Действие без прав должно быть отклонено');
+            } catch (ApiException $exception) {
+                $this->assertSame(403, $exception->getHttpStatus(), $action);
+            }
+        }
+    }
+
+    public function testCopyWithoutPermissionDoesNotWrite(): void
+    {
+        $this->mockDb()->expects($this->never())->method('query');
+        $table = $this->getMockBuilder(Table::class)->onlyMethods(['getFields', 'sendJson'])->getMock();
+        (new \ReflectionProperty(Table::class, 'canCopy'))->setValue($table, false);
+        $table->expects($this->once())->method('sendJson')
+            ->willReturnCallback(static fn(\Closure $action) => $action());
+
+        try {
+            $table->copy();
+        } catch (ApiException $exception) {
+            $this->assertSame(403, $exception->getHttpStatus());
+        }
     }
 
     public function testValidateWithoutAjax(): void
