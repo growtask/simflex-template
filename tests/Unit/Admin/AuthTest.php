@@ -83,4 +83,31 @@ class AuthTest extends Unit
 
         $migration->up((new \ReflectionClass(Schema::class))->newInstanceWithoutConstructor());
     }
+
+    public function testRoleNotNullMigrationAssignsUserRoleBeforeAlteringColumn(): void
+    {
+        $migration = require codecept_root_dir('database/migrations/62_user_role_not_null.php');
+        // пользователь без роли, затем роль «user»
+        $this->mockRows([['user_id' => 7, 'role_id' => null], ['role_id' => 5, 'alias' => 'user']], $queries);
+        $schema = $this->createMock(Schema::class);
+        $schema->expects($this->once())->method('table')->with('user', $this->isCallable());
+
+        $migration->up($schema);
+
+        $updates = array_values(array_filter($queries, fn(array $q) => stripos($q[0], 'update') === 0));
+        $this->assertCount(1, $updates);
+        $this->assertMatchesRegularExpression('/role_id.* IS NULL/i', $updates[0][0]);
+        $this->assertContains(5, $updates[0][1]);
+    }
+
+    public function testRoleNotNullMigrationStopsWithoutUserRole(): void
+    {
+        $migration = require codecept_root_dir('database/migrations/62_user_role_not_null.php');
+        $this->mockRows([['user_id' => 7, 'role_id' => null]], $queries);
+        $schema = $this->createMock(Schema::class);
+        $schema->expects($this->never())->method('table');
+
+        $this->expectException(\RuntimeException::class);
+        $migration->up($schema);
+    }
 }
