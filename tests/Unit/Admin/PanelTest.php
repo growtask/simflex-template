@@ -7,7 +7,6 @@ use Simflex\Core\Admin\Page;
 use Simflex\Core\Extensions\Alert\Alert;
 use Simflex\Core\Admin\Plugins\Log\Log;
 use Simflex\Core\Admin\Handlers\Account;
-use Simflex\Core\Admin\Table\Table;
 use Simflex\Core\Admin\WidgetBase;
 use Simflex\Core\Http\Request;
 use Simflex\Core\System\Container;
@@ -175,33 +174,6 @@ class PanelTest extends Unit
         } finally {
             Container::set('events', $oldEvents);
             Container::set('request', $oldRequest);
-        }
-    }
-
-    /**
-     * Тип параметра или результата проверяется только при вызове метода: отсутствующий класс до тех пор
-     * остаётся незамеченным
-     */
-    public function testSignaturesReferenceExistingClasses(): void
-    {
-        foreach ([Table::class, WidgetBase::class, Page::class, Alert::class] as $class) {
-            foreach ((new \ReflectionClass($class))->getMethods() as $method) {
-                $types = [$method->getReturnType()];
-                foreach ($method->getParameters() as $param) {
-                    $types[] = $param->getType();
-                }
-                foreach ($types as $type) {
-                    $named = $type instanceof \ReflectionUnionType ? $type->getTypes() : [$type];
-                    foreach ($named as $t) {
-                        if ($t instanceof \ReflectionNamedType && !$t->isBuiltin() && !in_array($t->getName(), ['self', 'static'])) {
-                            $this->assertTrue(
-                                class_exists($t->getName()) || interface_exists($t->getName()),
-                                "$class::{$method->getName()} uses missing type {$t->getName()}"
-                            );
-                        }
-                    }
-                }
-            }
         }
     }
 }

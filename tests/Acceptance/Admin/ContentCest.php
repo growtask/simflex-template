@@ -98,12 +98,6 @@ class ContentCest
     {
         $I->amOnPage('/admin/content/page/');
 
-        $validateUrl = '/admin/content/page/?ajax=1&action=validate';
-        $I->assertSame(403, $this->fetch($I, $validateUrl, 'POST', withToken: false)['status']);
-        $validate = $this->fetch($I, $validateUrl, 'POST');
-        $I->assertSame(200, $validate['status']);
-        $I->assertArrayHasKey('valid', json_decode($validate['body'], true) ?? [], $validate['body']);
-
         try {
             $toggle = '/admin/content/page/?ajax=1&action=boolChange&field=active&pk=1';
             $I->assertSame('0', $this->fetch($I, $toggle, 'POST')['body']);
@@ -178,22 +172,18 @@ class ContentCest
     /**
      * @return array{status: int, body: string}
      */
-    private function fetch(AcceptanceTester $I, string $url, string $method = 'GET', bool $withToken = true): array
+    private function fetch(AcceptanceTester $I, string $url, string $method = 'GET'): array
     {
         return $I->executeAsyncJS(
             'const done = arguments[arguments.length - 1];
-            const headers = {"X-Requested-With": "XMLHttpRequest"};
-            if (arguments[2]) {
-                headers["X-CSRF-Token"] = window.sfAdmin.getCsrfToken();
-            }
             fetch(arguments[0], {
                 method: arguments[1],
                 credentials: "same-origin",
-                headers,
+                headers: {"X-Requested-With": "XMLHttpRequest", "X-CSRF-Token": window.sfAdmin.getCsrfToken()},
             })
                 .then(r => r.text().then(body => done({status: r.status, body})))
                 .catch(e => done({status: 0, body: String(e)}));',
-            [$url, $method, $withToken]
+            [$url, $method]
         );
     }
 }

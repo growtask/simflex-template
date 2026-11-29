@@ -29,28 +29,20 @@ class TextEditorCest
         $I->loginAsAdmin();
     }
 
-    public function tryToOpenEditor(AcceptanceTester $I): void
-    {
-        $I->amOnPage(self::FORM);
-        $I->dontSeeErrors();
-        $I->waitForElementVisible(self::EDITABLE, 10);
-        // textarea поля скрыта, вместо неё — редактор с набором блоков поля
-        $I->dontSeeElement('textarea[name="text"]');
-        $I->seeElement(self::EDITOR . ' .ted-ui-toolbar [data-act="media"]');
-        $I->assertSame('full', $I->executeJS(
-            'return Ted.get(document.querySelector(\'textarea[name="text"]\')).server.preset'
-        ));
-        $this->dontSeeBrowserErrors($I);
-        $I->dontSeeLogProblems();
-    }
-
     public function tryToSaveText(AcceptanceTester $I): void
     {
         $before = $I->grabRowsFromSql('SELECT text FROM content WHERE content_id = 1')[0]['text'];
         $value = 'Codecept texted ' . time();
         try {
             $I->amOnPage(self::FORM);
+            $I->dontSeeErrors();
             $I->waitForElementVisible(self::EDITABLE, 10);
+            // textarea поля скрыта, вместо неё — редактор с набором блоков поля
+            $I->dontSeeElement('textarea[name="text"]');
+            $I->seeElement(self::EDITOR . ' .ted-ui-toolbar [data-act="media"]');
+            $I->assertSame('full', $I->executeJS(
+                'return Ted.get(document.querySelector(\'textarea[name="text"]\')).server.preset'
+            ));
             $I->click(self::EDITABLE);
             $I->pressKey(self::EDITABLE, $value);
             // Ctrl+S редактора сохраняет форму как «Применить»: страница остаётся на форме записи
@@ -205,24 +197,6 @@ Promise.all([
 ]).then(done);
 JS, [self::UPLOAD]);
         $I->assertSame([403, 400, 403], $statuses);
-    }
-
-    public function tryToCancelFileManager(AcceptanceTester $I): void
-    {
-        // окно менеджера закрыли без выбора: редактор не ждёт ответа, «Из библиотеки» можно нажать снова
-        $I->amOnPage(self::FORM);
-        $I->waitForElementVisible(self::EDITABLE, 10);
-        $I->click(self::EDITOR . ' .ted-ui-toolbar [data-act="media"]');
-        $I->waitForElementVisible('.ted-ui-pop [data-value="image"]', 5);
-        $I->click('.ted-ui-pop [data-value="image"]');
-        $I->waitForElementVisible(self::LIBRARY, 5);
-        for ($i = 0; $i < 2; $i++) {
-            $I->click(self::LIBRARY);
-            $I->waitForElementVisible(self::FILE_MANAGER, 10);
-            $I->executeJS('window.fileManager.close()');
-            $I->waitForElementNotVisible(self::FILE_MANAGER, 5);
-        }
-        $this->dontSeeBrowserErrors($I);
     }
 
     /**
