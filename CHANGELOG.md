@@ -40,6 +40,8 @@
 - `public/uf/.htaccess`: в каталоге загруженных файлов не выполняются скрипты (`php_flag engine off`, запрет
   `.php`, `.phtml`, `.cgi` и т. п.), `nosniff`, CSP `sandbox` — HTML или SVG, открытые напрямую, не выполняют
   скрипты. Сайтам: скопировать файл в `public/uf/` и добавить `!/public/uf/.htaccess` в `.gitignore`.
+- Образ Apache включает `mod_headers`, чтобы применять заголовки `nosniff` и CSP `sandbox` из `public/uf/.htaccess`.
+  Для существующего контейнера пересоберите образ и перезапустите `app`.
 - Acceptance-тест `Admin/FileManagerCest::tryToWarnAboutUsage`: ссылка на файл в записи — API `usage` находит таблицу,
   подтверждение удаления предупреждает. Тесты менеджера — под его свой интерфейс (`fm-*`, окна `<dialog>`).
 - Acceptance-тесты `Admin/FileManagerCest`: изменяющие действия API — только POST с CSRF-токеном (GET

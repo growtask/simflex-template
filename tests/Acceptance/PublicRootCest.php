@@ -54,6 +54,24 @@ class PublicRootCest
         $this->seeAllAssetsServed($I);
     }
 
+    public function tryToServeUploadedHtmlWithSecurityHeaders(AcceptanceTester $I): void
+    {
+        $url = '/uf/files/codecept-headers-' . bin2hex(random_bytes(6)) . '.html';
+        $file = 'public' . $url;
+        $html = '<!doctype html><title>Codecept</title><p>Проверка заголовков</p>';
+        $I->writeToFile($file, $html);
+        try {
+            $I->amOnPage('/');
+            $response = $this->fetch($I, $url);
+            $I->assertSame(200, $response['status']);
+            $I->assertSame($html, $response['body']);
+            $I->assertSame('nosniff', $response['contentTypeOptions']);
+            $I->assertMatchesRegularExpression('/(?:^|;)\s*sandbox\s*(?:;|$)/', (string)$response['contentSecurityPolicy']);
+        } finally {
+            $I->deleteFile($file);
+        }
+    }
+
     public function tryToGetPublishedAdminAssets(AcceptanceTester $I): void
     {
         $I->amOnPage('/admin');
@@ -84,13 +102,17 @@ class PublicRootCest
     }
 
     /**
-     * @return array{status: int, body: string}
+     * @return array{status: int, body: string, contentTypeOptions?: ?string, contentSecurityPolicy?: ?string}
      */
     private function fetch(AcceptanceTester $I, string $url): array
     {
         return $I->executeAsyncJS(
             'const done = arguments[arguments.length - 1];
-            fetch(arguments[0]).then(r => r.text().then(body => done({status: r.status, body})))
+            fetch(arguments[0]).then(r => r.text().then(body => done({
+                status: r.status, body,
+                contentTypeOptions: r.headers.get("X-Content-Type-Options"),
+                contentSecurityPolicy: r.headers.get("Content-Security-Policy")
+            })))
                 .catch(e => done({status: 0, body: String(e)}));',
             [$url]
         );
