@@ -126,6 +126,38 @@ class LoginCest
         $I->resetCookie('PHPSESSID');
         $I->amOnPage('/admin');
         $I->seeElement('.menu');
+        $I->amOnPage('/admin/logout');
+        $I->dontSeeCookie('asft');
+        $I->amOnPage('/admin');
+        $I->seeElement('input[name="login[login]"]');
+        $I->dontSeeLogProblems();
+    }
+
+    public function tryToRejectPasswordLoginOfDisabledUserOrRole(AcceptanceTester $I): void
+    {
+        $I->runSql(
+            "INSERT INTO user_role SET privilege = 'admin', active = 1, name = 'Codecept login role', alias = ?",
+            [self::ROLE_ALIAS]
+        );
+        $I->runSql(
+            "INSERT INTO user_role_privilege (role_id, privilege) SELECT role_id, 'admin' FROM user_role WHERE alias = ?",
+            [self::ROLE_ALIAS]
+        );
+        $I->runSql(
+            "INSERT INTO user (role_id, active, login, password, name, code)
+             SELECT role_id, 0, ?, ?, 'Codecept password user', '' FROM user_role WHERE alias = ?",
+            [self::PASSWORD_LOGIN, password_hash(self::PASSWORD, PASSWORD_DEFAULT), self::ROLE_ALIAS]
+        );
+        foreach ([[0, 1], [1, 0]] as [$activeUser, $activeRole]) {
+            $I->runSql('UPDATE user SET active = ? WHERE login = ?', [$activeUser, self::PASSWORD_LOGIN]);
+            $I->runSql('UPDATE user_role SET active = ? WHERE alias = ?', [$activeRole, self::ROLE_ALIAS]);
+            $I->amOnPage('/admin');
+            $I->fillField('login[login]', self::PASSWORD_LOGIN);
+            $I->fillField('login[password]', self::PASSWORD);
+            $I->click('Войти');
+            $I->waitForText('Неверный логин или пароль', 10, '.notice');
+            $I->dontSeeElement('.menu');
+        }
         $I->dontSeeLogProblems();
     }
 
