@@ -154,17 +154,6 @@ class AcceptanceTester extends \Codeception\Actor
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Пропускает тест, если в базе нет таблицы расширения: тест проверяет поле ядра в разделе расширения
-     * (каталог), а в чистом шаблоне расширения нет
-     */
-    public function skipWithoutTable(\Codeception\Scenario $scenario, string $table, string $extension): void
-    {
-        if ($this->grabRowsFromSql('SHOW TABLES LIKE ?', [$table]) === []) {
-            $scenario->skip("Нет таблицы $table: расширение «{$extension}» не установлено");
-        }
-    }
-
     private function pdo(): \PDO
     {
         return new \PDO(
