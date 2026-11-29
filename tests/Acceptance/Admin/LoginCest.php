@@ -11,6 +11,8 @@ class LoginCest
 {
     private const LOGIN = 'codecept_noadmin';
     private const ROLE_ALIAS = 'codecept_noadmin';
+    private const PASSWORD_LOGIN = 'codecept-password-login';
+    private const PASSWORD = 'example-test-password';
 
     public function _before(AcceptanceTester $I): void
     {
@@ -87,10 +89,42 @@ class LoginCest
         $I->dontSeeLogProblems();
     }
 
+    public function tryToUpgradeLegacyPassword(AcceptanceTester $I): void
+    {
+        $this->createPasswordUser($I, md5(self::PASSWORD));
+        $this->loginAsPasswordUser($I);
+
+        $row = $I->grabRowsFromSql('SELECT password FROM user WHERE login = ?', [self::PASSWORD_LOGIN])[0];
+        $I->assertTrue(password_verify(self::PASSWORD, $row['password']));
+    }
+
+    public function tryToLoginWithPasswordHashAndRememberSession(AcceptanceTester $I): void
+    {
+        $passwordHash = password_hash(self::PASSWORD, PASSWORD_DEFAULT);
+        $this->createPasswordUser($I, $passwordHash);
+        $this->loginAsPasswordUser($I);
+
+        $cookie = (string)$I->grabCookie('asft');
+        $I->assertMatchesRegularExpression('/^[a-f0-9]{64}$/D', $cookie);
+        $I->assertSame([['token' => hash('sha256', $cookie)]], $I->grabRowsFromSql(
+            'SELECT a.token FROM user_auth a JOIN user u ON u.user_id = a.user_id WHERE u.login = ?',
+            [self::PASSWORD_LOGIN]
+        ));
+        $I->assertSame([['password' => $passwordHash]], $I->grabRowsFromSql(
+            'SELECT password FROM user WHERE login = ?',
+            [self::PASSWORD_LOGIN]
+        ));
+
+        $I->resetCookie('PHPSESSID');
+        $I->amOnPage('/admin');
+        $I->seeElement('.menu');
+        $I->dontSeeLogProblems();
+    }
+
     public function tryToOpenAdminWithoutAdminPrivilege(AcceptanceTester $I): void
     {
         // вошедший пользователь без привилегии admin (например, пользователь сайта)
-        $token = md5(uniqid('', true));
+        $token = bin2hex(random_bytes(32));
         $I->runSql(
             "INSERT INTO user_role SET privilege = 'manager', active = 1, name = 'Codecept no admin', alias = ?",
             [self::ROLE_ALIAS]
@@ -107,7 +141,7 @@ class LoginCest
         $I->runSql(
             "INSERT INTO user_auth (user_id, token, time_expires, useragent, ip)
              SELECT user_id, ?, NOW() + INTERVAL 1 DAY, '', '' FROM user WHERE login = ?",
-            [$token, self::LOGIN]
+            [hash('sha256', $token), self::LOGIN]
         );
 
         $I->amOnPage('/admin');
@@ -121,10 +155,27 @@ class LoginCest
         $I->dontSeeLogProblems();
     }
 
+    private function createPasswordUser(AcceptanceTester $I, string $passwordHash): void
+    {
+        $I->runSql(
+            "INSERT INTO user (role_id, active, login, password, name, code)
+             SELECT role_id, 1, ?, ?, 'Codecept password user', '' FROM user_role WHERE alias = 'admin'",
+            [self::PASSWORD_LOGIN, $passwordHash]
+        );
+    }
+
+    private function loginAsPasswordUser(AcceptanceTester $I): void
+    {
+        $I->amOnPage('/admin');
+        $I->fillField('login[login]', self::PASSWORD_LOGIN);
+        $I->fillField('login[password]', self::PASSWORD);
+        $I->click('Войти');
+        $I->waitForElement('.menu', 10);
+    }
+
     private function cleanup(AcceptanceTester $I): void
     {
-        $I->runSql('DELETE a FROM user_auth a JOIN user u ON u.user_id = a.user_id WHERE u.login = ?', [self::LOGIN]);
-        $I->runSql('DELETE FROM user WHERE login = ?', [self::LOGIN]);
+        $I->runSql('DELETE FROM user WHERE login IN (?, ?)', [self::LOGIN, self::PASSWORD_LOGIN]);
         $I->runSql('DELETE p FROM user_role_privilege p JOIN user_role r USING(role_id) WHERE r.alias = ?', [self::ROLE_ALIAS]);
         $I->runSql('DELETE FROM user_role WHERE alias = ?', [self::ROLE_ALIAS]);
     }
