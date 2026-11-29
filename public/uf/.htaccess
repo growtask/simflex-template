@@ -11,6 +11,7 @@ Options -ExecCGI -Indexes
 
 <IfModule mod_headers.c>
     # браузер не угадывает тип по содержимому
+    Header onsuccess unset X-Content-Type-Options
     Header always set X-Content-Type-Options "nosniff"
     # HTML или SVG, открытые напрямую, не выполняют скрипты (в <img> SVG скриптов и так не выполняет)
     Header always set Content-Security-Policy "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox"

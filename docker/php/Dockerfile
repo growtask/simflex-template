@@ -24,7 +24,7 @@ RUN apt-get install -y ffmpeg --no-install-recommends
 # Расширения PHP и модули Apache
 RUN docker-php-ext-install pdo pdo_mysql mysqli mbstring exif pcntl bcmath intl zip
 RUN docker-php-ext-configure gd --with-webp --with-jpeg && docker-php-ext-install gd zip
-RUN a2enmod rewrite
+RUN a2enmod rewrite headers
 
 # Рабочие настройки PHP: ошибки не выводятся в страницу, а пишутся в журнал контейнера
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
