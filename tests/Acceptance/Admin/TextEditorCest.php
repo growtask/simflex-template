@@ -181,6 +181,62 @@ JS, [base64_encode((string)file_get_contents(codecept_data_dir('upload.png')))])
         $I->dontSeeLogProblems();
     }
 
+    public function tryToKeepReferencedEditorFilesWhenDeleting(AcceptanceTester $I): void
+    {
+        $page = '/content/codecept-editor-delete-' . bin2hex(random_bytes(6));
+        $prefix = '/uf/images' . $page;
+        $directory = codecept_root_dir('public' . $prefix);
+        $files = [$prefix . '/used.webp', $prefix . '/unused.webp'];
+        $before = $I->grabRowsFromSql('SELECT text FROM content WHERE content_id = 1')[0]['text'];
+        mkdir($directory, 0777, true);
+
+        try {
+            // Codeception и Apache работают от разных пользователей.
+            chmod($directory, 0777);
+            $image = imagecreatefrompng(codecept_data_dir('upload.png'));
+            $I->assertInstanceOf(\GdImage::class, $image);
+            foreach ($files as $url) {
+                $I->assertTrue(imagewebp($image, codecept_root_dir('public' . $url)));
+            }
+            $I->runSql('UPDATE content SET text = ? WHERE content_id = 1', ['<img src="' . $files[0] . '">']);
+            $I->amOnPage(self::FORM);
+            $result = $this->mediaPost($I, ['action' => 'delete', 'pagePath' => $page, 'urls' => json_encode($files)]);
+            $I->assertSame(200, $result['status']);
+            $I->assertSame(['removed' => 1], $result['body']);
+            $I->assertFileExists(codecept_root_dir('public' . $files[0]));
+            $I->assertFileDoesNotExist(codecept_root_dir('public' . $files[1]));
+        } finally {
+            $I->runSql('UPDATE content SET text = ? WHERE content_id = 1', [$before]);
+            foreach (glob($directory . '/*.webp') ?: [] as $file) {
+                unlink($file);
+            }
+            rmdir($directory);
+        }
+        $I->dontSeeLogProblems();
+    }
+
+    public function tryToValidateImageAddressBeforeFetching(AcceptanceTester $I): void
+    {
+        $I->amOnPage(self::FORM);
+        $result = $this->mediaPost($I, ['action' => 'fetch', 'pagePath' => '/content/1', 'url' => 'missing address']);
+        $I->assertSame(400, $result['status']);
+        $I->assertStringContainsString('Нужна ссылка', $result['body']['error']);
+        $I->dontSeeLogProblems();
+    }
+
+    private function mediaPost(AcceptanceTester $I, array $fields): array
+    {
+        return $I->executeAsyncJS(<<<'JS'
+const [url, fields, done] = arguments;
+const token = document.querySelector('meta[name="csrf-token"]').content;
+fetch(url + '?preset=full', {
+    method: 'POST',
+    headers: {'X-CSRF-Token': token},
+    body: new URLSearchParams(fields),
+}).then(async (response) => done({status: response.status, body: await response.json()}));
+JS, [self::UPLOAD, $fields]);
+    }
+
     public function tryToRefuseUploadWithoutCsrf(AcceptanceTester $I): void
     {
         // без CSRF-токена сессии загрузка не принимается; неизвестный набор блоков — ошибка, просмотр — нет права
