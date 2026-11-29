@@ -66,6 +66,27 @@ class LoginCest
         $I->dontSeeLogProblems();
     }
 
+    public function tryToReturnToRequestedPageAfterLogin(AcceptanceTester $I): void
+    {
+        $I->amOnPage('/admin/account');
+        $I->fillField('login[login]', 'admin');
+        $I->fillField('login[password]', '12345');
+        $I->click('Войти');
+        $I->waitForElement('.menu', 10);
+        $I->seeCurrentUrlEquals('/admin/account');
+        $I->dontSeeLogProblems();
+    }
+
+    public function tryToReturnToRequestedPageAfterLogout(AcceptanceTester $I): void
+    {
+        $I->loginAsAdmin();
+        $I->amOnPage('/admin/logout?r=%2F');
+        $I->seeCurrentUrlEquals('/');
+        $I->amOnPage('/admin');
+        $I->seeElement('input[name="login[login]"]');
+        $I->dontSeeLogProblems();
+    }
+
     public function tryToOpenAdminWithoutAdminPrivilege(AcceptanceTester $I): void
     {
         // вошедший пользователь без привилегии admin (например, пользователь сайта)
