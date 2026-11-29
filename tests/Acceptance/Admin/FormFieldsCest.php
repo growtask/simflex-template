@@ -3,6 +3,7 @@
 namespace Tests\Acceptance\Admin;
 
 use Tests\Support\AcceptanceTester;
+use Tests\Support\Admin\FieldsFixture;
 
 /**
  * Поля формы на компонентах Layout: дата (TextInputKind::Date + Calendar), теги (TagsInput), картинка
@@ -60,30 +61,29 @@ class FormFieldsCest
         $I->dontSeeLogProblems();
     }
 
-    public function tryToEditTags(AcceptanceTester $I, \Codeception\Scenario $scenario): void
+    public function tryToEditTags(AcceptanceTester $I): void
     {
-        // теги товара каталога: свой текст, удаление крестиком и Backspace (без сохранения); FieldTags в ядре
-        // и шаблоне не используется
-        $I->skipWithoutTable($scenario, 'catalog_product', 'Каталог');
-        $I->amOnPage('/admin/catalog/product/?action=form');
-        $field = '[data-sf-tags-input]:has(input[name="tags_prim"])';
-        $text = $field . ' [data-sf-tags-text]';
-        $I->waitForElement($text, 10);
-        $I->scrollTo($field, 0, -200);
-        $I->fillField($text, 'новинка');
-        $I->waitForElementVisible($field . ' .tags-input__option[data-new]', 5);
-        $I->see('Добавить «новинка»', $field);
-        $I->pressKey($text, \Facebook\WebDriver\WebDriverKeys::ENTER);
-        $I->fillField($text, 'хит');
-        $I->pressKey($text, \Facebook\WebDriver\WebDriverKeys::ENTER);
-        $I->seeInField($field . ' [data-sf-tags-value]', 'новинка,хит');
-        $I->see('новинка', $field . ' .tags-input__tags');
+        FieldsFixture::run($I, static function () use ($I): void {
+            $I->amOnPage(FieldsFixture::SECTION . '?action=form');
+            $field = '[data-sf-tags-input]:has(input[name="tags"])';
+            $text = $field . ' [data-sf-tags-text]';
+            $I->waitForElement($text, 10);
+            $I->scrollTo($field, 0, -200);
+            $I->fillField($text, 'новинка');
+            $I->waitForElementVisible($field . ' .tags-input__option[data-new]', 5);
+            $I->see('Добавить «новинка»', $field);
+            $I->pressKey($text, \Facebook\WebDriver\WebDriverKeys::ENTER);
+            $I->fillField($text, 'хит');
+            $I->pressKey($text, \Facebook\WebDriver\WebDriverKeys::ENTER);
+            $I->seeInField($field . ' [data-sf-tags-value]', 'новинка,хит');
+            $I->see('новинка', $field . ' .tags-input__tags');
 
-        $I->executeJS('document.querySelector(arguments[0]).click()', [$field . ' .tags-input__tag[data-value="новинка"] [data-sf-tag-remove]']);
-        $I->seeInField($field . ' [data-sf-tags-value]', 'хит');
-        $I->pressKey($text, \Facebook\WebDriver\WebDriverKeys::BACKSPACE);
-        $I->seeInField($field . ' [data-sf-tags-value]', '');
-        $I->dontSeeElement($field . ' .tags-input__tag');
+            $I->executeJS('document.querySelector(arguments[0]).click()', [$field . ' .tags-input__tag[data-value="новинка"] [data-sf-tag-remove]']);
+            $I->seeInField($field . ' [data-sf-tags-value]', 'хит');
+            $I->pressKey($text, \Facebook\WebDriver\WebDriverKeys::BACKSPACE);
+            $I->seeInField($field . ' [data-sf-tags-value]', '');
+            $I->dontSeeElement($field . ' .tags-input__tag');
+        });
     }
 
     public function tryToPickImageFromLibrary(AcceptanceTester $I): void

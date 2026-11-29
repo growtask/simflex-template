@@ -3,10 +3,11 @@
 namespace Tests\Acceptance\Admin;
 
 use Tests\Support\AcceptanceTester;
+use Tests\Support\Admin\FieldsFixture;
 
 /**
  * Таблица строк в форме (theme/js/table-editor.js): FieldTable — строки в поле формы (слайды и преимущества главной
- * страницы, provider/templates.php), FieldVirtualTable — строки другой таблицы, сохраняются сразу (фото отзыва)
+ * страницы, provider/templates.php), FieldVirtualTable — строки другой таблицы, сохраняются сразу (временный раздел тестовых полей)
  */
 class TableEditorCest
 {
@@ -69,15 +70,10 @@ class TableEditorCest
         $I->dontSeeLogProblems();
     }
 
-    public function tryToEditVirtualTable(AcceptanceTester $I, \Codeception\Scenario $scenario): void
+    public function tryToEditVirtualTable(AcceptanceTester $I): void
     {
-        // FieldVirtualTable есть только в разделе расширения: фото отзыва каталога
-        $I->skipWithoutTable($scenario, 'review_file', 'Каталог');
-        $I->runSql("INSERT INTO review SET product_id = 0, name = 'codecept', comment = 'Codecept review'");
-        $reviewId = (int)$I->grabRowsFromSql("SELECT review_id FROM review WHERE name = 'codecept'")[0]['review_id'];
-        $I->runSql('INSERT INTO review_file SET review_id = ?, path = ?', [$reviewId, '/codecept-1.webp']);
-        try {
-            $I->amOnPage('/admin/catalog/review/?action=form&review_id=' . $reviewId);
+        FieldsFixture::run($I, function (int $fieldsId) use ($I): void {
+            $I->amOnPage(FieldsFixture::SECTION . '?action=form&fields_id=' . $fieldsId);
             $I->dontSeeErrors();
             $I->assertSame(1, $this->countRows($I, self::PHOTOS));
 
@@ -92,7 +88,7 @@ class TableEditorCest
             $I->click($modal . ' [data-sf-table-save]');
             $I->waitForElementNotVisible($modal, 5);
             $I->waitForElement(self::PHOTOS . ' img[src="/codecept-2.webp"]', 5);
-            $I->assertSame(['/codecept-1.webp', '/codecept-2.webp'], $this->grabPaths($I, $reviewId));
+            $I->assertSame(['/codecept-1.webp', '/codecept-2.webp'], $this->grabPaths($I, $fieldsId));
 
             // изменение — vtEdit, окно заполнено значением строки
             $this->press($I, self::PHOTOS . ' .tr:first-child [data-sf-table-edit]');
@@ -114,21 +110,19 @@ class TableEditorCest
             $I->waitForElementVisible('#sf-modal-confirm [data-sf-confirm="yes"]', 5);
             $I->click('#sf-modal-confirm [data-sf-confirm="yes"]');
             $I->waitForElementNotVisible(self::PHOTOS . ' img[src="/codecept-3.webp"]', 5);
-            $I->assertSame(['/codecept-2.webp'], $this->grabPaths($I, $reviewId));
-        } finally {
-            $I->runSql('DELETE FROM review_file WHERE review_id = ?', [$reviewId]);
-            $I->runSql('DELETE FROM review WHERE review_id = ?', [$reviewId]);
-        }
+            $I->assertSame(['/codecept-2.webp'], $this->grabPaths($I, $fieldsId));
+        });
     }
 
-    public function tryToSeeVirtualTableNoticeOnNewRecord(AcceptanceTester $I, \Codeception\Scenario $scenario): void
+    public function tryToSeeVirtualTableNoticeOnNewRecord(AcceptanceTester $I): void
     {
-        $I->skipWithoutTable($scenario, 'review_file', 'Каталог');
-        // строки ссылаются на запись: у новой записи — уведомление вместо таблицы
-        $I->amOnPage('/admin/catalog/review/?action=form');
-        $I->dontSeeErrors();
-        $I->seeElement('.edit-table-notice');
-        $I->dontSeeElement(self::PHOTOS);
+        FieldsFixture::run($I, static function () use ($I): void {
+            // строки ссылаются на запись: у новой записи — уведомление вместо таблицы
+            $I->amOnPage(FieldsFixture::SECTION . '?action=form');
+            $I->dontSeeErrors();
+            $I->seeElement('.edit-table-notice');
+            $I->dontSeeElement(self::PHOTOS);
+        });
     }
 
     /** Кнопка таблицы: нажатие скриптом — таблица ниже первого экрана, её закрывает панель сохранения */
@@ -161,9 +155,9 @@ class TableEditorCest
     }
 
     /** @return list<string> */
-    private function grabPaths(AcceptanceTester $I, int $reviewId): array
+    private function grabPaths(AcceptanceTester $I, int $fieldsId): array
     {
-        $rows = $I->grabRowsFromSql('SELECT path FROM review_file WHERE review_id = ? ORDER BY rf_id', [$reviewId]);
+        $rows = $I->grabRowsFromSql('SELECT path FROM codecept_fields_row WHERE fields_id = ? ORDER BY row_id', [$fieldsId]);
         return array_column($rows, 'path');
     }
 }
