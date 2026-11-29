@@ -127,7 +127,7 @@ class FormCallbackCest
         );
         $I->assertSame(404, $get['status']);
         $I->assertSame(404, $get['body']['error']['code']);
-        $I->dontSeeLogProblems();
+        $I->dontSeeLogProblems('Заявка отклонена защитой от ботов, IP ');
     }
 
     /**

@@ -240,33 +240,38 @@ class FileManagerCest
         // окна менеджера — свои (<dialog>): подтверждение поверх окна менеджера, Esc закрывает только верхнее
         $dir = codecept_root_dir('public/uf/images/codecept-fm-confirm');
         mkdir($dir, 0777, true);
-        chmod($dir, 0777);
-        $I->amOnPage('/admin');
-        $I->waitForJS('return typeof window.fileManager === "object"', 10);
-        $I->executeJS('window.fileManager.open()');
-        $I->waitForElementVisible(self::WINDOW . ' .fm-tree-row[data-fm-path="/images"]', 10);
-        $I->click(self::WINDOW . ' .fm-tree-row[data-fm-path="/images"]');
-        $folder = self::WINDOW . ' .fm-card[data-fm-path="/images/codecept-fm-confirm"]';
-        $I->waitForElementVisible($folder, 10);
-        $I->click($folder);
-        $I->waitForElement(self::WINDOW . ' .fm-tools [data-fm-action="delete-folder"]:not([disabled])', 10);
-        $I->click(self::WINDOW . ' .fm-tools [data-fm-action="delete-folder"]');
-        $confirm = '#sf-file-manager-confirm';
-        $I->waitForElementVisible($confirm . ' [data-fm-action="confirm-yes"]', 5);
-        $I->see('Удалить папку?', $confirm);
-        $I->assertTrue($I->executeJS(
-            'const box = document.querySelector("#sf-file-manager-confirm .fm-modal__box").getBoundingClientRect();
-            const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-            return top.closest("#sf-file-manager-confirm") !== null;'
-        ));
-        // «Удалить» недоступна, пока ищутся ссылки: Esc — на «Отмена»
-        $I->pressKey($confirm . ' .fm-modal__footer [data-fm-close]', \Facebook\WebDriver\WebDriverKeys::ESCAPE);
-        $I->waitForElementNotVisible($confirm, 5);
-        $I->seeElement(self::WINDOW . '.is-open');
-        $I->assertDirectoryExists($dir);
-        $I->pressKey(self::WINDOW . ' [data-fm-search]', \Facebook\WebDriver\WebDriverKeys::ESCAPE);
-        $I->waitForElementNotVisible(self::WINDOW, 5);
-        rmdir($dir);
+        try {
+            chmod($dir, 0777);
+            $I->amOnPage('/admin');
+            $I->waitForJS('return typeof window.fileManager === "object"', 10);
+            $I->executeJS('window.fileManager.open()');
+            $I->waitForElementVisible(self::WINDOW . ' .fm-tree-row[data-fm-path="/images"]', 10);
+            $I->click(self::WINDOW . ' .fm-tree-row[data-fm-path="/images"]');
+            $folder = self::WINDOW . ' .fm-card[data-fm-path="/images/codecept-fm-confirm"]';
+            $I->waitForElementVisible($folder, 10);
+            $I->click($folder);
+            $I->waitForElement(self::WINDOW . ' .fm-tools [data-fm-action="delete-folder"]:not([disabled])', 10);
+            $I->click(self::WINDOW . ' .fm-tools [data-fm-action="delete-folder"]');
+            $confirm = '#sf-file-manager-confirm';
+            $I->waitForElementVisible($confirm . ' [data-fm-action="confirm-yes"]', 5);
+            $I->see('Удалить папку?', $confirm);
+            $I->assertTrue($I->executeJS(
+                'const box = document.querySelector("#sf-file-manager-confirm .fm-modal__box").getBoundingClientRect();
+                const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+                return top.closest("#sf-file-manager-confirm") !== null;'
+            ));
+            // «Удалить» недоступна, пока ищутся ссылки: Esc — на «Отмена»
+            $I->pressKey($confirm . ' .fm-modal__footer [data-fm-close]', \Facebook\WebDriver\WebDriverKeys::ESCAPE);
+            $I->waitForElementNotVisible($confirm, 5);
+            $I->seeElement(self::WINDOW . '.is-open');
+            $I->assertDirectoryExists($dir);
+            $I->pressKey(self::WINDOW . ' [data-fm-search]', \Facebook\WebDriver\WebDriverKeys::ESCAPE);
+            $I->waitForElementNotVisible(self::WINDOW, 5);
+        } finally {
+            if (is_dir($dir)) {
+                rmdir($dir);
+            }
+        }
     }
 
     public function tryToDeleteOnlyWhatIsShown(AcceptanceTester $I): void
@@ -355,12 +360,21 @@ class FileManagerCest
         $I->assertContains('/images', array_column($tree['json']['items'], 'path'));
 
         // дерево по уровням: depth=1 — только вложенные папки, есть ли у них свои — has_children
-        $level = $fetch('/admin/fm?method=getTree&path=/images&depth=1');
-        $I->assertSame(200, $level['status']);
-        foreach ($level['json']['items'] as $node) {
-            $I->assertNull($node['data']);
-            $I->assertIsBool($node['has_children']);
-            $I->assertStringStartsWith('/images/', $node['path']);
+        $fixture = '/images/codecept-fm-tree-' . bin2hex(random_bytes(4));
+        $dir = codecept_root_dir('public/uf' . $fixture);
+        $I->assertTrue(mkdir($dir));
+        try {
+            $level = $fetch('/admin/fm?method=getTree&path=/images&depth=1');
+            $I->assertSame(200, $level['status']);
+            $I->assertNotEmpty($level['json']['items']);
+            $I->assertContains($fixture, array_column($level['json']['items'], 'path'));
+            foreach ($level['json']['items'] as $node) {
+                $I->assertNull($node['data']);
+                $I->assertIsBool($node['has_children']);
+                $I->assertStringStartsWith('/images/', $node['path']);
+            }
+        } finally {
+            rmdir($dir);
         }
 
         $unknown = $fetch('/admin/fm?method=nope');
