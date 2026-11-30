@@ -245,4 +245,22 @@ class QueryTest extends Unit
         $this->expectException(\RuntimeException::class);
         (new AQ())->from('a')->insertInto('b', ['id']);
     }
+
+    public function testWhereFragmentWithBinds(): void
+    {
+        $this->mockRows([], $queries);
+        // условие-строка с плейсхолдером: значение уходит параметром, в том числе во вложенном Where
+        ModuleItem::bulkDelete((new Where(['active' => 0, 'time_create < :before']))->bind(['before' => "2026'"]));
+        DB::delete('test_tag', (new Where('id <= :max_id'))->bind(['max_id' => 5]));
+        $where = new Where(['active' => 1]);
+        $where->add((new Where('npp > :min_npp'))->bind(['min_npp' => 2]));
+        (new AQ())->from('a')->where(new Where($where))->fetchScalar();
+
+        $this->assertStringContainsString('`active` = :id_0 AND time_create < :before', $queries[0][0]);
+        $this->assertSame(['id_0' => 0, 'before' => "2026'"], $queries[0][1]);
+        $this->assertStringEndsWith('WHERE id <= :max_id', $queries[1][0]);
+        $this->assertSame(['max_id' => 5], $queries[1][1]);
+        $this->assertStringContainsString('npp > :min_npp', $queries[2][0]);
+        $this->assertSame(2, $queries[2][1]['min_npp']);
+    }
 }
