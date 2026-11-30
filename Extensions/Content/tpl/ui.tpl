@@ -122,7 +122,29 @@ $swatch = static fn(string $value): string => '<span class="docs-swatch" style="
 $figmaAll = LayoutShowcase::getAllFigmaDocs();
 $figmaTotal = array_sum(array_map('count', $figmaAll));
 ?>
-<div class="docs" x-data="uiShowcase" :data-theme="theme">
+<?php
+// Группы меню: номер нужен для сворачивания (состояние хранится в браузере), группа текущей страницы при загрузке раскрыта
+$navCounter = 0;
+$navActive = '';
+foreach (['Начало' => $startPages, 'Основы' => LayoutFoundations::PAGES] as $pagesGroup) {
+    $navCounter++;
+    if (isset($pagesGroup[$page])) {
+        $navActive = 'g' . $navCounter;
+    }
+}
+foreach ($menu as $groups) {
+    foreach ($groups as $items) {
+        $navCounter++;
+        foreach ($items as $item) {
+            if ($item['key'] === $key) {
+                $navActive = 'g' . $navCounter;
+            }
+        }
+    }
+}
+$navCounter = 0;
+?>
+<div class="docs" x-data="uiShowcase" :data-theme="theme" data-nav-active="<?= $navActive ?>">
     <aside class="docs-side" aria-label="Компоненты">
         <div class="docs-tools">
             <input type="search" class="docs-search" x-model="query" placeholder="Поиск компонента"
@@ -134,11 +156,19 @@ $figmaTotal = array_sum(array_map('count', $figmaAll));
                 <?php endforeach; ?>
             </div>
         </div>
+        <div class="docs-nav-tools">
+            <button type="button" class="docs-chip-btn" @click="closeAll()">Свернуть все</button>
+            <button type="button" class="docs-chip-btn" @click="openAll()">Развернуть все</button>
+        </div>
         <nav class="docs-nav">
             <?php foreach (['Начало' => $startPages, 'Основы' => LayoutFoundations::PAGES] as $groupTitle => $groupPages): ?>
+                <?php $navId = 'g' . ++$navCounter; ?>
                 <div class="docs-nav__group" x-show='anyMatch(<?= $h(json_encode(array_merge([$groupTitle], array_values($groupPages)), JSON_UNESCAPED_UNICODE)) ?>)'>
-                    <div class="docs-nav__title"><?= $h($groupTitle) ?></div>
-                    <ul class="docs-nav__list">
+                    <div class="docs-nav__title">
+                        <button type="button" class="docs-nav__toggle" :aria-expanded="isOpen('<?= $navId ?>')" aria-controls="nav-<?= $navId ?>"
+                                @click="toggleGroup('<?= $navId ?>')"><span class="docs-nav__chevron" aria-hidden="true"></span><?= $h($groupTitle) ?></button>
+                    </div>
+                    <ul class="docs-nav__list" id="nav-<?= $navId ?>" x-show="isOpen('<?= $navId ?>')">
                         <?php foreach ($groupPages as $pageKey => $pageTitle): ?>
                             <li>
                                 <a class="docs-nav__link<?= $pageKey === $page ? ' docs-nav__link_active' : '' ?>"
@@ -152,15 +182,16 @@ $figmaTotal = array_sum(array_map('count', $figmaAll));
             <?php foreach ($menu as $section => $groups): ?>
                 <?php foreach ($groups as $group => $items): ?>
                     <?php $texts = array_map(static fn(array $item): string => $item['name'] . ' ' . $group, $items); ?>
+                    <?php $navId = 'g' . ++$navCounter; ?>
                     <div class="docs-nav__group" x-show='anyMatch(<?= $h(json_encode(array_values($texts), JSON_UNESCAPED_UNICODE)) ?>)'>
                         <div class="docs-nav__title">
+                            <button type="button" class="docs-nav__toggle" :aria-expanded="isOpen('<?= $navId ?>')" aria-controls="nav-<?= $navId ?>"
+                                    aria-label="Свернуть или развернуть группу" @click="toggleGroup('<?= $navId ?>')"><span class="docs-nav__chevron" aria-hidden="true"></span><?php if ($group === ''): ?><?= $h($sections[$section]) ?><?php endif; ?></button>
                             <?php if ($group !== ''): ?>
                                 <a class="docs-nav__title-link" href="<?= $h($blockLink($section . '/' . $group)) ?>"><?= $h($sections[$section] . ' · ' . $blockTitle($group)) ?></a>
-                            <?php else: ?>
-                                <?= $h($sections[$section]) ?>
                             <?php endif; ?>
                         </div>
-                        <ul class="docs-nav__list">
+                        <ul class="docs-nav__list" id="nav-<?= $navId ?>" x-show="isOpen('<?= $navId ?>')">
                             <?php foreach ($items as $item): ?>
                                 <li x-show="matches('<?= $h(addslashes($item['name'] . ' ' . $group)) ?>')">
                                     <a class="docs-nav__link<?= $item['key'] === $key ? ' docs-nav__link_active' : '' ?>"

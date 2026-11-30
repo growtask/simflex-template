@@ -9,14 +9,20 @@ document.addEventListener('alpine:init', () => {
         mode: 'both',
         query: '',
         active: '',
+        // свёрнутые группы меню (g1, g2…), хранятся в браузере
+        closed: [],
 
         init() {
             try {
                 this.theme = localStorage.getItem('sfShowcaseTheme') === 'dark' ? 'dark' : 'light';
                 this.mode = localStorage.getItem('sfShowcaseMode') || 'both';
+                this.closed = JSON.parse(localStorage.getItem('sfShowcaseNavClosed') || '[]');
             } catch (e) {
                 // хранилище недоступно - остаются значения по умолчанию
             }
+            // группа текущей страницы при загрузке раскрыта
+            const current = this.$el.dataset.navActive;
+            this.closed = this.closed.filter((id) => id !== current);
             this.observeSections();
         },
 
@@ -36,6 +42,27 @@ document.addEventListener('alpine:init', () => {
             } catch (e) {
                 // не критично
             }
+        },
+
+        // группа меню раскрыта: при поиске раскрыты все, иначе по сохранённому выбору
+        isOpen(id) {
+            return this.query.trim() !== '' || !this.closed.includes(id);
+        },
+
+        toggleGroup(id) {
+            this.closed = this.isOpen(id) ? [...this.closed, id] : this.closed.filter((item) => item !== id);
+            this.store('sfShowcaseNavClosed', JSON.stringify(this.closed));
+        },
+
+        closeAll() {
+            this.closed = [...document.querySelectorAll('.docs-nav__toggle[aria-controls]')]
+                .map((button) => button.getAttribute('aria-controls').replace('nav-', ''));
+            this.store('sfShowcaseNavClosed', JSON.stringify(this.closed));
+        },
+
+        openAll() {
+            this.closed = [];
+            this.store('sfShowcaseNavClosed', '[]');
         },
 
         // пункт меню виден, если в названии или группе есть строка поиска
