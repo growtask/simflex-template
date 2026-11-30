@@ -3,9 +3,12 @@
 namespace Tests\Unit\Admin;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Admin\Auth;
 use Simflex\Core\Admin\StandardPasswordNoticeSource;
+use Simflex\Core\Auth\CookieTokenBag;
+use Simflex\Core\Auth\Login;
 use Simflex\Core\Auth\Password;
+use Simflex\Core\Http\Cookie\CookieItem;
+use Simflex\Core\Http\Request;
 use Simflex\Core\DB\Schema;
 use Simflex\Core\Models\User;
 use Simflex\Core\System\Container;
@@ -19,14 +22,49 @@ class AuthTest extends Unit
 
     public function testAuthRedirectRequiresRootRelativePath(): void
     {
-        $getSafeRedirect = new \ReflectionMethod(Auth::class, 'getSafeRedirect');
-        foreach (['/', '/admin/account', '/admin?next=https://example.invalid'] as $path) {
-            $this->assertSame($path, $getSafeRedirect->invoke(null, $path));
+        foreach ([
+            '/', '/admin/account', '/admin?next=https://example.invalid', '/search?q=a%20b', '/authors',
+            '/' . str_repeat('a', Login::REDIRECT_MAX_LENGTH - 1),
+        ] as $path) {
+            $this->assertSame($path, Login::getSafeRedirect($path, ['/auth']));
         }
         foreach ([
-            '', 'admin', 'https://example.invalid', '//example.invalid', '/\example.invalid', "/\t/example.invalid",
+            null, 42, ['/'], '', 'admin', 'https://example.invalid', '//example.invalid', '/\example.invalid',
+            "/\t/example.invalid", '/a b',
+            // закодированный адрес другого сайта, перевод строки и обратная косая черта
+            '/%2F%2Fexample.invalid', '/%2f/example.invalid', '%2F%2Fexample.invalid', '/%5Cexample.invalid',
+            '/a%0D%0ASet-Cookie:%20x=1', '/a%00',
+            '/' . str_repeat('a', Login::REDIRECT_MAX_LENGTH),
+            // запрещённые сайтом пути: сам путь и вложенные, в том числе закодированные
+            '/auth', '/auth/', '/auth/login?r=%2F', '/auth#top', '/%61uth/login',
         ] as $path) {
-            $this->assertSame('/', $getSafeRedirect->invoke(null, $path));
+            $this->assertSame('/', Login::getSafeRedirect($path, ['/auth/']), var_export($path, true));
+        }
+        $this->assertSame('/home', Login::getSafeRedirect('//example.invalid', default: '/home'));
+    }
+
+    public function testRememberCookieFlags(): void
+    {
+        $request = Container::get('request');
+        try {
+            foreach ([true, false] as $isHttps) {
+                Container::set('request', Request::create(server: $isHttps ? ['HTTPS' => 'on'] : []));
+                $bag = new CookieTokenBag('a');
+                $cookie = (new \ReflectionProperty(CookieTokenBag::class, 'cookies'))->getValue($bag)['token'];
+                $options = $cookie->getOptions();
+                $this->assertSame($isHttps, $options['secure']);
+                $this->assertTrue($options['httponly']);
+                $this->assertSame('Lax', $options['samesite']);
+            }
+            // остальные cookie — без флагов, как раньше
+            $this->assertSame(
+                ['expires' => 0, 'path' => '/', 'secure' => false, 'httponly' => false],
+                (new CookieItem('other'))->getOptions()
+            );
+            $this->expectException(\InvalidArgumentException::class);
+            (new CookieItem('other'))->setFlags(false, false, 'lax');
+        } finally {
+            Container::set('request', $request);
         }
     }
 
