@@ -43,6 +43,18 @@ class HelpersTest extends Unit
         $this->assertSame('cafe-strasse', Str::translite('Café Straße'));
     }
 
+    /** Транслитератор ICU создаётся один раз: слаги сотен названий (меню, адреса) — без сотен миллисекунд */
+    public function testTransliteIsFastOnRepeat(): void
+    {
+        Str::translite('Café');
+        $start = microtime(true);
+        for ($i = 0; $i < 1000; $i++) {
+            Str::translite('Café Straße — ' . $i);
+        }
+        $this->assertLessThan(0.2, microtime(true) - $start);
+        $this->assertSame('cafe-strasse-7', Str::translite('Café Straße — 7'));
+    }
+
     public function testToUnderscoreKeepsOneLetterWords(): void
     {
         $this->assertSame('a_records', Str::toUnderscore('aRecords'));
