@@ -4,8 +4,8 @@ namespace Tests\Unit\Admin;
 
 use Codeception\Test\Unit;
 use Simflex\Core\Admin\Page;
-use Simflex\Core\Layout\Components\UI\Core\Buttons\Button\ButtonTheme;
-use Simflex\Core\Layout\Components\UI\Core\Buttons\Button\Layout as Button;
+use Simflex\Core\Layout\Components\UI\Button\ButtonMain\ButtonMainTheme;
+use Simflex\Core\Layout\Components\UI\Button\ButtonMain\Layout as Button;
 use Simflex\Core\Http\Request;
 use Simflex\Core\Layout\LayoutManager;
 use Simflex\Core\System\Container;
@@ -43,7 +43,7 @@ class AdminAssetsTest extends Unit
     public function testAdminStylesCompiledToOwnCacheInPixels(): void
     {
         // компонент Layout, выведенный в админке, попадает в стили админки
-        Button::drawButton(text: 'Сохранить');
+        Button::drawButtonMain(text: 'Сохранить');
         $cachePath = LayoutManager::init();
         $file = Container::getPaths()->getPublic() . $cachePath;
         try {
@@ -104,7 +104,7 @@ class AdminAssetsTest extends Unit
             foreach ($cases as [$cookies, $theme]) {
                 Container::set('request', Request::create('/admin', cookies: $cookies));
                 // значение темы - значение enum темы компонентов Layout
-                $this->assertSame($theme, ButtonTheme::from(Page::get()->getTheme())->value);
+                $this->assertSame($theme, ButtonMainTheme::from(Page::get()->getTheme())->value);
             }
         } finally {
             Container::set('request', $requestBackup);
@@ -125,16 +125,16 @@ class AdminAssetsTest extends Unit
             // лого сайта: светлое и тёмное из статики темы сайта
             Container::getConfig()->adminLogo = [
                 'name' => 'Growtask Hosting',
-                'src' => 'images/brand/admin-logo.svg',
-                'srcDark' => 'images/brand/admin-logo-dark.svg',
+                'src' => 'images/brand/logo.svg',
+                'srcDark' => 'images/brand/logo-dark.svg',
             ];
             $html = Page::get()->drawLogo('auth__logo', '/');
             $this->assertStringContainsString('aria-label="Growtask Hosting"', $html);
-            $this->assertStringContainsString('src="/assets/default/images/brand/admin-logo.svg', $html);
+            $this->assertStringContainsString('src="/assets/default/images/brand/logo.svg', $html);
 
             Container::set('request', Request::create('/admin', cookies: [Page::THEME_COOKIE => 'dark']));
             $html = Page::get()->drawLogo('auth__logo', '/');
-            $this->assertStringContainsString('src="/assets/default/images/brand/admin-logo-dark.svg', $html);
+            $this->assertStringContainsString('src="/assets/default/images/brand/logo-dark.svg', $html);
         } finally {
             Container::set('request', $requestBackup);
         }

@@ -75,6 +75,39 @@
   (`/admin/text-editor-upload`, WebP в папке записи), без CSRF-токена загрузка не принимается.
   `ExtensionsCest` проверяет редактор texted в параметрах модуля; тест кнопки «Файлы» TinyMCE из `FileManagerCest` заменён тестом выбора картинки в texted.
 
+- Тесты компонентов каталога (часть 5c): `FilterListingComponentsTest` (6), `CatalogFilterCest` (раскрытие и сброс группы,
+  поиск и «Показать ещё», быстрый фильтр, сортировка, теги панели, вид списка).
+- Тесты компонентов каталога (часть 5a): `CatalogComponentsTest`, `CatalogBehaviorCest` (окно поиска, «Показать все»
+  в карточке категории, мега-меню, уровни меню телефона); `LayoutStylesTest` проверяет и стили компонентов расширений.
+- Витрина UI: разделы компонентов расширений, блоки по ключу «раздел/группа» (`/ui?block=Services/Card`), метка
+  пакета компонента; тест `LayoutShowcaseTest::testExtensionSectionComponents`.
+- Витрина UI: группы бокового меню сворачиваются и разворачиваются (состояние хранится в браузере, группа текущей страницы при
+  загрузке раскрыта, при поиске раскрыты все), кнопки «Свернуть все» и «Развернуть все».
+- Тесты компонентов Services: `ServicesComponentsTest` (разметка и доступность), `ServicesBehaviorCest` (фокус карточки,
+  период тарифов, тариф в таблице на телефоне, галерея, слайдер шагов).
+- Тесты Layout: `LayoutStylesTest` (правила стилей компонентов: переходы на токенах движения, `prefers-reduced-motion`,
+  цвета токенами, фокус), `UiMotionA11yTest` (разметка и aria компонентов UI), acceptance `UiBehaviorCest` (поведение
+  компонентов на витрине `/ui`).
+- Исправлено: acceptance-тесты падали с `ERR_CONNECTION_REFUSED` — Chrome 155 открывал `https://app/` (имя `app`
+  совпадает с доменом `.app` из списка HSTS preload). Адрес сайта в `tests/Acceptance.suite.yml` — `http://site.test/`,
+  браузер отправляет его на сервис `app` (`--host-resolver-rules`).
+- Тесты: `AcceptanceTester::dontSeeLogProblems()` принимает ожидаемые записи лога (`FormCallbackCest` — заявка без токена
+  отклонена защитой от ботов); список закрывается с анимацией — `PrivilegeAssignCest` ждёт скрытия; `FileManagerCest`
+  ждёт ответа сервера до 10 с; `FormFieldsCest` ждёт ухода удалённого тега (анимация); `PublicRootCest` создаёт
+  `public/uf/files`, если его нет. Главная (`Extensions/Content/tpl/index.tpl`) — на `Base/Item/ItemBenefit`.
+
+- Спрайт иконок `public/assets/default/icons/icons.svg`: внутри разделов (`group-action`, `group-direction`…) иконки
+  разложены по подгруппам из Figma — вложенные `<g id="group-<раздел>-<подгруппа>" data-title="…">` (`rotate`, `save`,
+  `arrow`, `chevron`, `shield`…), иконки без рамки лежат в разделе; соцсети — `social` и `social-monochrome`. Набор
+  символов и их id не менялись (1686), `<use href="…#icon-имя">` работает как раньше. Страница UI «Иконки» показывает
+  разделы и подгруппы с переключателем «Обычные / Тонкие».
+- Витрина UI-компонентов: шаблон страницы `ui` («Витрина UI», `Extensions/Content/tpl/ui.tpl`, только при
+  `DEVELOPER=1`) — страница на компонент с примером, всеми вариантами в светлой и тёмной темах, списком файлов и
+  разделом «Переопределение»; логика страницы — Alpine.js (`public/assets/default/ui-showcase/`). Чтобы
+  открыть витрину, создайте в админке страницу с шаблоном «Витрина UI» (например, адрес `/ui`); компонент
+  выбирается параметром `?component=UI/Badge`. Страница выводится без шапки, подвала и окна заявки: шаблон `ui.tpl` ставит флаг `Container::set('themeBare', true)`, а `theme/default/index.tpl` по нему пропускает их (свою тему сайта — доработайте так же). Тест `tests/Unit/Layout/LayoutShowcaseTest.php`.
+- Спрайт иконок темы `default` (`public/assets/default/icons/icons.svg`) заменён набором из дизайн-системы:
+  обычные иконки, `-slim` и соцсети.
 - Сервис `cron` в `docker-compose.yml` выполняет `php sf cron/worker` вместо shell-цикла с `sleep`
   и останавливается SIGTERM (`stop_signal`: образ php:apache по умолчанию шлёт SIGWINCH для Apache).
   Сайтам: заменить `command` сервиса `cron` и добавить `stop_signal: SIGTERM`.
