@@ -257,6 +257,54 @@ class LoginCest
     }
 
     /**
+     * За прокси, который снимает HTTPS: запрос из сети Docker (частный адрес, ConfigBase::$trustedProxies по
+     * умолчанию) с X-Forwarded-Proto: https — cookie сессии и «Запомнить меня» с Secure, HttpOnly и SameSite=Lax;
+     * последнее значение списка не https — без Secure. Недоверенный адрес — в тесте Unit\Core\RequestHttpsTest
+     */
+    public function tryToSetSecureCookiesBehindTrustedProxy(AcceptanceTester $I): void
+    {
+        $this->createPasswordUser($I, password_hash(self::PASSWORD, PASSWORD_DEFAULT));
+        $jar = (string)tempnam(sys_get_temp_dir(), 'login-jar-');
+        try {
+            $guest = $this->requestSite('/admin', null, [CURLOPT_HTTPHEADER => ['X-Forwarded-Proto: https']]);
+            $session = $this->getSetCookie($guest, 'PHPSESSID');
+            $I->assertStringContainsStringIgnoringCase('; secure', $session);
+            $I->assertStringContainsStringIgnoringCase('; HttpOnly', $session);
+            $I->assertStringContainsString('SameSite=Lax', $session);
+
+            $spoofed = $this->requestSite('/admin', null, [CURLOPT_HTTPHEADER => ['X-Forwarded-Proto: https, http']]);
+            $session = $this->getSetCookie($spoofed, 'PHPSESSID');
+            $I->assertNotSame('', $session);
+            $I->assertStringNotContainsStringIgnoringCase('secure', $session);
+            $I->assertStringContainsString('SameSite=Lax', $session);
+
+            // вход: curl не хранит cookie с Secure, полученные по http, — флаги видны в заголовках ответа
+            $page = $this->requestSite('/admin', $jar);
+            if (!preg_match('/(?:name="csrf" value|name="csrf-token" content)="([^"]+)"/', $page, $match)) {
+                throw new \RuntimeException('CSRF token not found on /admin');
+            }
+            $fields = ['csrf' => $match[1], 'login' => [
+                'login' => self::PASSWORD_LOGIN,
+                'password' => self::PASSWORD,
+                'remember' => '1',
+            ]];
+            $response = $this->requestSite('/admin/login?r=%2Fadmin', $jar, [
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => http_build_query($fields),
+                CURLOPT_HTTPHEADER => ['X-Forwarded-Proto: HTTPS'],
+            ]);
+            foreach (['asft', 'PHPSESSID'] as $name) {
+                $setCookie = $this->getSetCookie($response, $name);
+                $I->assertStringContainsStringIgnoringCase('; secure', $setCookie, $name);
+                $I->assertStringContainsStringIgnoringCase('; HttpOnly', $setCookie, $name);
+                $I->assertStringContainsString('SameSite=Lax', $setCookie, $name);
+            }
+        } finally {
+            @unlink($jar);
+        }
+    }
+
+    /**
      * Защита от перебора: за loginWarnRemaining попыток до блокировки — остаток, после loginMaxFailures неудач
      * вход по логину закрыт и с верным паролем; попытки во время блокировки — одна строка журнала
      */
