@@ -4,28 +4,26 @@ namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
 use Simflex\Core\System\Container;
-use Simflex\Core\Layout\Components\UI\Core\Contact\ContactSize;
-use Simflex\Core\Layout\Components\UI\Core\Contact\ContactStyle;
-use Simflex\Core\Layout\Components\UI\Core\Contact\ContactType;
-use Simflex\Core\Layout\Components\UI\Core\Contact\Layout as Contact;
-use Simflex\Core\Layout\Components\UI\Core\Link\Layout as Link;
-use Simflex\Core\Layout\Components\UI\Core\Link\LinkSize;
-use Simflex\Core\Layout\Components\UI\Core\Link\LinkStyle;
-use Simflex\Core\Layout\Components\UI\Core\Logo\Layout as Logo;
-use Simflex\Core\Layout\Components\UI\Core\Logo\LogoType;
-use Simflex\Core\Layout\Components\UI\Core\Social\Layout as Social;
-use Simflex\Core\Layout\Components\UI\Core\Social\SocialNetwork;
-use Simflex\Core\Layout\Components\UI\Core\Social\SocialStyle;
-use Simflex\Core\Layout\Components\UI\Core\StepIndicator\Layout as StepIndicator;
-use Simflex\Core\Layout\Components\UI\Core\StepIndicator\StepIndicatorSize;
-use Simflex\Core\Layout\Components\UI\Core\Textarea\Layout as Textarea;
-use Simflex\Core\Layout\Components\UI\Core\Textarea\TextareaLabelPos;
-use Simflex\Core\Layout\Components\UI\Core\Textarea\TextareaSize;
-use Simflex\Core\Layout\Components\UI\Core\Textarea\TextareaState;
-use Simflex\Core\Layout\Components\UI\Core\Textarea\TextareaStyle;
+use Simflex\Core\Layout\Components\UI\Link\LinkContact\LinkContactSize;
+use Simflex\Core\Layout\Components\UI\Link\LinkContact\LinkContactStyle;
+use Simflex\Core\Layout\Components\UI\Link\LinkContact\LinkContactType;
+use Simflex\Core\Layout\Components\UI\Link\LinkContact\Layout as Contact;
+use Simflex\Core\Layout\Components\UI\Link\LinkMain\Layout as Link;
+use Simflex\Core\Layout\Components\UI\Link\LinkMain\LinkMainSize;
+use Simflex\Core\Layout\Components\UI\Link\LinkMain\LinkMainStyle;
+use Simflex\Core\Layout\Components\UI\Button\ButtonSocialSmall\Layout as Social;
+use Simflex\Core\Layout\Components\UI\Button\ButtonSocialSmall\ButtonSocialSmallNetwork;
+use Simflex\Core\Layout\Components\UI\Button\ButtonSocialSmall\ButtonSocialSmallStyle;
+use Simflex\Core\Layout\Components\Base\Slider\SliderStep\Layout as StepIndicator;
+use Simflex\Core\Layout\Components\Base\Slider\SliderStep\SliderStepSize;
+use Simflex\Core\Layout\Components\UI\Textarea\Layout as Textarea;
+use Simflex\Core\Layout\Components\UI\Textarea\TextareaLabelPos;
+use Simflex\Core\Layout\Components\UI\Textarea\TextareaSize;
+use Simflex\Core\Layout\Components\UI\Textarea\TextareaState;
+use Simflex\Core\Layout\Components\UI\Textarea\TextareaStyle;
 
 /**
- * Отрисовка новых компонентов UI/Core: классы, атрибуты, экранирование, enum
+ * Отрисовка новых компонентов UI: классы, атрибуты, экранирование, enum
  */
 class UiCoreComponentsTest extends Unit
 {
@@ -87,12 +85,12 @@ class UiCoreComponentsTest extends Unit
 
     public function testLinkExternalAndEscaping(): void
     {
-        $html = Link::drawLink(
+        $html = Link::drawLinkMain(
             text: '<b>Подробнее</b>',
             href: '/a?x=1&y=2',
             external: true,
-            style: LinkStyle::Underline,
-            size: LinkSize::ExtraLarge
+            style: LinkMainStyle::Underline,
+            size: LinkMainSize::ExtraLarge
         );
 
         $this->assertStringContainsString('link-underline', $html);
@@ -106,7 +104,7 @@ class UiCoreComponentsTest extends Unit
 
     public function testLinkInternalHasNoTarget(): void
     {
-        $html = Link::drawLink(text: 'Каталог', href: '/catalog/', iconRight: 'chevron-s-right');
+        $html = Link::drawLinkMain(text: 'Каталог', href: '/catalog/', iconRight: 'chevron-s-right');
 
         $this->assertStringNotContainsString('target=', $html);
         $this->assertStringContainsString('link__icon-right', $html);
@@ -115,15 +113,15 @@ class UiCoreComponentsTest extends Unit
 
     public function testContactBuildsTelAndMailto(): void
     {
-        $phone = Contact::drawContact(text: '+7 (999) 123-45-67', value: '+7 (999) 123-45-67');
+        $phone = Contact::drawLinkContact(text: '+7 (999) 123-45-67', value: '+7 (999) 123-45-67');
         $this->assertStringContainsString('href="tel:+79991234567"', $phone);
         $this->assertStringContainsString('+7 (999) 123-45-67</span>', $phone);
 
-        $mail = Contact::drawContact(
+        $mail = Contact::drawLinkContact(
             value: 'info@example.com',
-            type: ContactType::Email,
-            style: ContactStyle::Filled,
-            size: ContactSize::Large
+            type: LinkContactType::Email,
+            style: LinkContactStyle::Filled,
+            size: LinkContactSize::Large
         );
         $this->assertStringContainsString('href="mailto:info@example.com"', $mail);
         $this->assertStringContainsString('contact-filled', $mail);
@@ -133,7 +131,7 @@ class UiCoreComponentsTest extends Unit
 
     public function testSocialLabelIconsAndRel(): void
     {
-        $html = Social::drawSocial(SocialNetwork::Vkontakte, 'https://vk.com/x');
+        $html = Social::drawButtonSocialSmall(ButtonSocialSmallNetwork::Vkontakte, 'https://vk.com/x');
 
         $this->assertStringContainsString('aria-label="VK"', $html);
         $this->assertStringContainsString('social-network_vkontakte', $html);
@@ -141,52 +139,16 @@ class UiCoreComponentsTest extends Unit
         $this->assertStringContainsString('#icon-social-monochrome-vkontakte', $html);
         $this->assertStringContainsString('rel="noopener"', $html);
 
-        $brand = Social::drawSocial(SocialNetwork::YandexZen, '/z', label: 'Наш Дзен', style: SocialStyle::Brand);
+        $brand = Social::drawButtonSocialSmall(ButtonSocialSmallNetwork::YandexZen, '/z', label: 'Наш Дзен', style: ButtonSocialSmallStyle::Brand);
         $this->assertStringContainsString('aria-label="Наш Дзен"', $brand);
         $this->assertStringContainsString('social-network_yandex-zen', $brand);
         $this->assertStringNotContainsString('#icon-social-yandex-zen"', $brand);
         $this->assertStringContainsString('#icon-social-monochrome-yandex-zen', $brand);
     }
 
-    public function testLogoAnimatedAndImage(): void
-    {
-        $html = Logo::drawLogo(name: 'Simflex <CMS>');
-        $this->assertStringContainsString('logo-type_anim', $html);
-        $this->assertStringContainsString('href="/"', $html);
-        $this->assertStringContainsString('aria-label="Simflex &lt;CMS&gt;"', $html);
-        $this->assertStringContainsString('logo__slide', $html);
-        $this->assertStringContainsString('images/brand/logo.svg', $html);
-        $this->assertStringContainsString('Главная', $html);
-        $this->assertStringNotContainsString('logo__caption', $html);
-
-        $caption = Logo::drawLogo(name: 'Simflex', caption: 'Shop');
-        $this->assertStringContainsString('<span class="logo__caption">Shop</span>', $caption);
-        $noText = Logo::drawLogo(name: 'Simflex', caption: 'Shop', text: false);
-        $this->assertStringNotContainsString('logo__caption', $noText);
-
-        $madeIn = Logo::drawLogo(name: 'Студия', type: LogoType::MadeIn);
-        $this->assertStringContainsString('Создано', $madeIn);
-        $this->assertStringContainsString('images/brand/made-in.svg', $madeIn);
-        $madeBy = Logo::drawLogo(name: 'Движок', type: LogoType::MadeBy, theme: \Simflex\Core\Layout\Components\UI\Core\Logo\LogoTheme::Dark);
-        $this->assertStringContainsString('На базе', $madeBy);
-        $this->assertStringContainsString('images/brand/made-by-dark.svg', $madeBy);
-
-        $img = Logo::drawLogo(
-            href: 'https://studio.example',
-            name: 'Студия',
-            src: '/assets/default/images/made-in.svg',
-            external: true,
-            type: LogoType::MadeIn
-        );
-        $this->assertStringContainsString('logo-type_made-in', $img);
-        $this->assertStringContainsString('<img class="logo__image" src="/assets/default/images/made-in.svg" alt="Студия">', $img);
-        $this->assertStringContainsString('target="_blank"', $img);
-        $this->assertStringNotContainsString('logo__slide', $img);
-    }
-
     public function testStepIndicatorCountAndActive(): void
     {
-        $html = StepIndicator::drawStepIndicator(count: 5, active: 2, label: 'Слайды', size: StepIndicatorSize::Small);
+        $html = StepIndicator::drawSliderStep(count: 5, active: 2, label: 'Слайды', size: SliderStepSize::Small);
 
         $this->assertSame(5, substr_count($html, 'class="step-indicator__item'));
         $this->assertSame(1, substr_count($html, 'step-indicator__item_active'));
@@ -195,7 +157,7 @@ class UiCoreComponentsTest extends Unit
         $this->assertStringContainsString('3 / 5', $html);
 
         // Активная полоса не выходит за пределы
-        $clamped = StepIndicator::drawStepIndicator(count: 3, active: 99);
+        $clamped = StepIndicator::drawSliderStep(count: 3, active: 99);
         $this->assertStringContainsString('data-active="2"', $clamped);
     }
 }

@@ -6,7 +6,7 @@ use Tests\Support\AcceptanceTester;
 use Tests\Support\Admin\FieldsFixture;
 
 /**
- * Поля формы на компонентах Layout: дата (TextInputKind::Date + Calendar), теги (TagsInput), картинка
+ * Поля формы на компонентах Layout: дата (InputMainKind::Date + Calendar), теги (TagsInput), картинка
  * «Из библиотеки» (Uploader + файловый менеджер)
  */
 class FormFieldsCest
@@ -82,7 +82,8 @@ class FormFieldsCest
             $I->seeInField($field . ' [data-sf-tags-value]', 'хит');
             $I->pressKey($text, \Facebook\WebDriver\WebDriverKeys::BACKSPACE);
             $I->seeInField($field . ' [data-sf-tags-value]', '');
-            $I->dontSeeElement($field . ' .tags-input__tag');
+            // удалённый тег гаснет (анимация ухода) и пропадает из разметки
+            $I->waitForElementNotVisible($field . ' .tags-input__tag', 3);
         });
     }
 

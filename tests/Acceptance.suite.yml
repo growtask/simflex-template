@@ -16,7 +16,7 @@ modules:
             window_size: 1920x1080
             capabilities:
                 goog:chromeOptions:
-                    args: ["--headless", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--disable-features=PasswordLeakDetection,PasswordManagerOnboarding"]
+                    args: ["--headless", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--host-resolver-rules=MAP site.test app", "--disable-features=PasswordLeakDetection,PasswordManagerOnboarding"]
                     # the test accounts' password is a leaked one: Chrome's native "change your password" dialog
                     # would swallow the clicks after the login
                     prefs:

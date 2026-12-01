@@ -55,12 +55,21 @@ class AcceptanceTester extends \Codeception\Actor
 
     /**
      * Проверяет, что за тест в лог не попало ничего уровня warning и выше (лог очищается перед каждым тестом)
+     *
+     * @param string[]|string $expected Массив подстрок — такие строки лога не считаются проблемой; строка — одно ожидаемое предупреждение (ровно одно, «Ожидаемые тестом записи (подстроки): такие строки лога не считаются проблемой
      */
-    public function dontSeeLogProblems(?string $expectedWarning = null): void
+    public function dontSeeLogProblems(array|string $expected = []): void
     {
         clearstatcache();
         $file = $this->logFile();
         $log = is_file($file) ? (string)file_get_contents($file) : '';
+        $expectedWarning = is_string($expected) ? $expected : null;
+        if (is_array($expected) && $expected) {
+            $log = implode("\n", array_filter(explode("\n", $log), static fn(string $line): bool => !array_filter(
+                $expected,
+                static fn(string $text): bool => str_contains($line, $text)
+            )));
+        }
 
         if ($expectedWarning !== null) {
             $pattern = '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \[warning\] '

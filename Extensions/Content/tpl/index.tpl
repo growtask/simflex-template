@@ -1,9 +1,9 @@
 <?php
 
 use Simflex\Core\Layout\Components\Common\Banner\Layout as Banner;
-use Simflex\Core\Layout\Components\Common\Benefit\Layout as Benefit;
-use Simflex\Core\Layout\Components\Common\Benefit\BenefitSize;
-use Simflex\Core\Layout\Components\Common\Form\Callback\Layout as Callback;
+use Simflex\Core\Layout\Components\Base\Item\ItemBenefit\Layout as Benefit;
+use Simflex\Core\Layout\Components\Base\Item\ItemBenefit\ItemBenefitSize;
+use Simflex\Core\Layout\Components\Base\Form\FormCallback\Layout as Callback;
 
 /** @var \Simflex\Core\Extensions\Content\Models\Content $content */
 $h = static fn($v) => htmlspecialchars((string)$v);
@@ -23,7 +23,7 @@ $params = $content['params'];
 
 <section class="features">
     <h2 class="features__title_h2"><?= $h($params['features_title'] ?? '') ?></h2>
-    <?= Benefit::drawBenefitList($benefits, className: 'features__items_list', size: BenefitSize::Medium) ?>
+    <?= Benefit::drawItemBenefitList($benefits, className: 'features__items_list', size: ItemBenefitSize::Medium) ?>
 </section>
 
 <section class="r-form">
@@ -33,7 +33,7 @@ $params = $content['params'];
                 <h3 class="r-form__title_h3"><?= $h($params['rform_title'] ?? '') ?></h3>
                 <p class="r-form__desc"><?= $h($params['rform_desc'] ?? '') ?></p>
             </div>
-            <?= Callback::drawCallback() ?>
+            <?= Callback::drawFormCallback() ?>
         </div>
         <?php if (!empty($params['rform_image'])) { ?>
             <div class="r-form__img">
