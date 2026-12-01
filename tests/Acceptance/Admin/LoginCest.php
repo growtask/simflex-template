@@ -14,6 +14,9 @@ class LoginCest
     private const PASSWORD_LOGIN = 'codecept-password-login';
     private const UNDERSCORE_LOGIN = 'codecept_underscore';
     private const PASSWORD = 'example-test-password';
+    private const WRONG_LOGIN_MESSAGE = 'Неверный логин или пароль';
+    /** Ожидание ответа сайта в запросах curl, секунд: страница админки в Docker на Windows отвечает до 15 с */
+    private const REQUEST_TIMEOUT = 60;
 
     public function _before(AcceptanceTester $I): void
     {
@@ -193,16 +196,199 @@ class LoginCest
         $I->dontSeeLogProblems();
     }
 
-    private function requestAdmin(array $options): string
+    /**
+     * Вход и выход начинают сессию с новым идентификатором; cookie «Запомнить меня» — HttpOnly и SameSite=Lax
+     * (по http — без Secure); новый вход в этом браузере отзывает прежний токен, выход — текущий; вход по cookie
+     * продлевает запись user_auth и переносит пользователя в сессию
+     */
+    public function tryToRenewSessionAndRevokeRememberTokens(AcceptanceTester $I): void
     {
-        $curl = curl_init('http://simflex-site/admin');
-        curl_setopt_array($curl, $options + [CURLOPT_HEADER => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+        $this->createPasswordUser($I, password_hash(self::PASSWORD, PASSWORD_DEFAULT));
+        $jar = (string)tempnam(sys_get_temp_dir(), 'login-jar-');
+        try {
+            $this->requestSite('/admin', $jar);
+            $guestSession = $this->getJarCookie($jar, 'PHPSESSID');
+            $I->assertNotEmpty($guestSession);
+
+            $response = $this->postLogin($jar, self::PASSWORD_LOGIN, self::PASSWORD);
+            $setCookie = $this->getSetCookie($response, 'asft');
+            $I->assertStringContainsString('HttpOnly', $setCookie);
+            $I->assertStringContainsString('SameSite=Lax', $setCookie);
+            $I->assertStringNotContainsStringIgnoringCase('secure', $setCookie);
+            $firstToken = $this->getJarCookie($jar, 'asft');
+            $I->assertMatchesRegularExpression('/^[a-f0-9]{64}$/D', $firstToken);
+            $session = $this->getJarCookie($jar, 'PHPSESSID');
+            $I->assertNotSame($guestSession, $session);
+            $I->assertSame(1, $this->countTokens($I, $firstToken));
+
+            // повторный вход в том же браузере: прежний токен отозван, выдан новый
+            $this->postLogin($jar, self::PASSWORD_LOGIN, self::PASSWORD);
+            $secondToken = $this->getJarCookie($jar, 'asft');
+            $I->assertNotSame($firstToken, $secondToken);
+            $I->assertSame(0, $this->countTokens($I, $firstToken));
+            $I->assertSame(1, $this->countTokens($I, $secondToken));
+            $I->assertNotSame($session, $this->getJarCookie($jar, 'PHPSESSID'));
+
+            // вход по cookie без сессии: пользователь в новой сессии, срок токена продлён от этого входа
+            $I->runSql('UPDATE user_auth SET time_last_login = NULL WHERE token = ?', [hash('sha256', $secondToken)]);
+            $remember = $this->requestSite('/admin', null, [CURLOPT_COOKIE => 'asft=' . $secondToken]);
+            $I->assertStringContainsString('class="menu__groups"', $remember);
+            $I->assertNotSame('', $this->getSetCookie($remember, 'PHPSESSID'));
+            $I->assertStringContainsString('HttpOnly', $this->getSetCookie($remember, 'asft'));
+            $I->assertSame([['prolonged' => 1]], $I->grabRowsFromSql(
+                'SELECT time_last_login IS NOT NULL AND time_expires > NOW() + INTERVAL 6 DAY prolonged
+                 FROM user_auth WHERE token = ?',
+                [hash('sha256', $secondToken)]
+            ));
+
+            // выход: токен этого браузера удалён из базы, cookie удалена, идентификатор сессии новый
+            $session = $this->getJarCookie($jar, 'PHPSESSID');
+            $this->requestSite('/admin/logout', $jar);
+            $I->assertSame(0, $this->countTokens($I, $secondToken));
+            $I->assertSame('', $this->getJarCookie($jar, 'asft'));
+            $I->assertNotSame($session, $this->getJarCookie($jar, 'PHPSESSID'));
+            $I->assertStringContainsString('name="login[login]"', $this->requestSite('/admin', $jar));
+            // украденная копия cookie после выхода не входит
+            $stolen = $this->requestSite('/admin', null, [CURLOPT_COOKIE => 'asft=' . $secondToken]);
+            $I->assertStringContainsString('name="login[login]"', $stolen);
+        } finally {
+            @unlink($jar);
+        }
+    }
+
+    /**
+     * Защита от перебора: за loginWarnRemaining попыток до блокировки — остаток, после loginMaxFailures неудач
+     * вход по логину закрыт и с верным паролем; попытки во время блокировки — одна строка журнала
+     */
+    public function tryToLockLoginAfterFailures(AcceptanceTester $I): void
+    {
+        $this->createPasswordUser($I, password_hash(self::PASSWORD, PASSWORD_DEFAULT));
+        $config = $this->getSiteConfig();
+        $jar = (string)tempnam(sys_get_temp_dir(), 'login-jar-');
+        try {
+            $page = $this->requestSite('/admin', $jar);
+            for ($failure = 1; $failure <= $config->loginMaxFailures; $failure++) {
+                $this->postLogin($jar, strtoupper(self::PASSWORD_LOGIN) . ' ', 'wrong-password', false, $page);
+                $page = $this->requestSite('/admin', $jar);
+                $remaining = $config->loginMaxFailures - $failure;
+                if ($remaining === 0) {
+                    $I->assertStringContainsString('Слишком много неудачных попыток входа', $page);
+                } elseif ($remaining <= $config->loginWarnRemaining) {
+                    $warning = 'До временной блокировки входа осталось попыток: ' . $remaining;
+                    $I->assertStringContainsString($warning, $page);
+                } else {
+                    $I->assertStringContainsString(self::WRONG_LOGIN_MESSAGE, $page);
+                    $I->assertStringNotContainsString('осталось попыток', $page);
+                }
+            }
+
+            // верный пароль во время блокировки не впускает
+            foreach ([1, 2] as $attempt) {
+                $this->postLogin($jar, self::PASSWORD_LOGIN, self::PASSWORD, false, $page);
+                $page = $this->requestSite('/admin', $jar);
+                $I->assertStringContainsString('name="login[login]"', $page);
+                $I->assertStringContainsString('Слишком много неудачных попыток входа', $page);
+            }
+            $I->assertSame([
+                ['success' => 0, 'locked' => 0, 'repeats' => 0, 'total' => $config->loginMaxFailures],
+                ['success' => 0, 'locked' => 1, 'repeats' => 1, 'total' => 1],
+            ], $I->grabRowsFromSql(
+                'SELECT success, locked, MAX(repeats) repeats, COUNT(*) total FROM login_attempt WHERE login = ?
+                 GROUP BY success, locked ORDER BY locked',
+                [self::PASSWORD_LOGIN]
+            ));
+        } finally {
+            @unlink($jar);
+            $I->runSql('DELETE FROM login_attempt WHERE login = ?', [self::PASSWORD_LOGIN]);
+        }
+    }
+
+    /**
+     * Форма входа админки через curl: токен CSRF со страницы админки $page (null — запросить её), затем POST;
+     * cookie — в файле $jar
+     */
+    private function postLogin(
+        string $jar,
+        string $login,
+        string $password,
+        bool $isRemember = true,
+        ?string $page = null
+    ): string {
+        $page ??= $this->requestSite('/admin', $jar);
+        if (!preg_match('/(?:name="csrf" value|name="csrf-token" content)="([^"]+)"/', $page, $match)) {
+            throw new \RuntimeException('CSRF token not found on /admin');
+        }
+        $fields = ['csrf' => $match[1], 'login' => ['login' => $login, 'password' => $password]];
+        if ($isRemember) {
+            $fields['login']['remember'] = '1';
+        }
+
+        return $this->requestSite('/admin/login?r=%2Fadmin', $jar, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query($fields),
+        ]);
+    }
+
+    /**
+     * Запрос к сайту с заголовками ответа; $jar — файл cookie (читается и дописывается), null — без него
+     */
+    private function requestSite(string $path, ?string $jar, array $options = []): string
+    {
+        $curl = curl_init('http://simflex-site' . $path);
+        if ($jar !== null) {
+            $options += [CURLOPT_COOKIEFILE => $jar, CURLOPT_COOKIEJAR => $jar];
+        }
+        curl_setopt_array($curl, $options + [
+            CURLOPT_HEADER => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => self::REQUEST_TIMEOUT,
+        ]);
         $response = curl_exec($curl);
         if (!is_string($response)) {
             throw new \RuntimeException(curl_error($curl));
         }
+        // файл cookie записывается при закрытии
+        unset($curl);
 
         return $response;
+    }
+
+    /** Значение cookie из файла curl (формат Netscape; HttpOnly — с префиксом #HttpOnly_), '' — нет или удалена */
+    private function getJarCookie(string $jar, string $name): string
+    {
+        foreach (file($jar, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+            $fields = explode("\t", preg_replace('/^#HttpOnly_/', '', $line));
+            if (count($fields) === 7 && $fields[5] === $name) {
+                return $fields[6];
+            }
+        }
+
+        return '';
+    }
+
+    /** Заголовок Set-Cookie ответа для cookie $name, '' — нет */
+    private function getSetCookie(string $response, string $name): string
+    {
+        preg_match('/^set-cookie: ' . preg_quote($name, '/') . '=[^\r\n]*/mi', $response, $match);
+        return $match[0] ?? '';
+    }
+
+    private function countTokens(AcceptanceTester $I, string $token): int
+    {
+        $rows = $I->grabRowsFromSql('SELECT COUNT(*) total FROM user_auth WHERE token = ?', [hash('sha256', $token)]);
+        return (int)$rows[0]['total'];
+    }
+
+    /** Конфиг сайта с пределами защиты входа по умолчанию (ConfigBase) */
+    private function getSiteConfig(): \App\Config
+    {
+        require_once codecept_root_dir('config.php');
+        return new \App\Config();
+    }
+
+    private function requestAdmin(array $options): string
+    {
+        return $this->requestSite('/admin', null, $options);
     }
 
     private function createAdminWithTestRole(AcceptanceTester $I): void
@@ -279,6 +465,11 @@ class LoginCest
 
     private function cleanup(AcceptanceTester $I): void
     {
+        $logins = [self::LOGIN, self::PASSWORD_LOGIN, self::UNDERSCORE_LOGIN];
+        $I->runSql('DELETE a FROM user_auth a JOIN user u USING(user_id) WHERE u.login IN (?, ?, ?)', $logins);
+        $I->runSql('DELETE FROM login_attempt WHERE login IN (?, ?, ?)', $logins);
+        // неудачи по admin (tryToLoginWithWrongPassword) не копятся к пределу попыток с IP браузера тестов
+        $I->runSql("DELETE FROM login_attempt WHERE login = 'admin' AND success = 0");
         $I->runSql('DELETE FROM user WHERE login IN (?, ?, ?)', [self::LOGIN, self::PASSWORD_LOGIN, self::UNDERSCORE_LOGIN]);
         $I->runSql('DELETE p FROM user_role_privilege p JOIN user_role r USING(role_id) WHERE r.alias = ?', [self::ROLE_ALIAS]);
         $I->runSql('DELETE FROM user_role WHERE alias = ?', [self::ROLE_ALIAS]);
