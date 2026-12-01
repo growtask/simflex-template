@@ -7,6 +7,11 @@
 
 ## [4.0.0] — не выпущена
 
+- Тесты HTTPS за прокси (`Request::isHttps()` ядра): unit `Core/RequestHttpsTest` — `X-Forwarded-Proto` только от
+  доверенного прокси, последнее значение списка, регистр, пустые и неверные значения, пустой `trustedProxies`,
+  флаг `Secure` cookie «Запомнить меня» и сессии; acceptance `Admin/LoginCest::tryToSetSecureCookiesBehindTrustedProxy`
+  — `Secure`, `HttpOnly`, `SameSite=Lax` у `PHPSESSID` и cookie «Запомнить меня» при входе за прокси.
+
 - Миграция `63_login_attempt.php`: журнал попыток входа `login_attempt` для защиты от перебора
   (`Simflex\Core\Auth\LoginThrottle` ядра). На существующих сайтах — скопировать миграцию со следующим номером
   и выполнить `./sf migrate/up`; сайту, у которого такая таблица уже есть с теми же колонками, миграция не нужна.
