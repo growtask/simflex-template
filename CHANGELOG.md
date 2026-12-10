@@ -7,6 +7,8 @@
 
 ## [4.0.0] — не выпущена
 
+- Тесты компонентов каталога (часть 5e, блок покупки): `ProductPageBuyComponentsTest` (4), в `CatalogProductPageCest`
+  выбор опции и корзина.
 - Тесты компонентов каталога (часть 5e, галерея): `ProductPageGalleryComponentsTest` (4), `CatalogProductPageCest`.
 - Тесты компонентов каталога (часть 5d): `SpecVariantComponentsTest` (6), `CatalogSpecVariantCest` (вкладки и поиск
   характеристик, копирование, выбор варианта, таблица размеров).
