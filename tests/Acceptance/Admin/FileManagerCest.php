@@ -36,7 +36,7 @@ class FileManagerCest
             $I->waitForElementVisible('#sf-file-manager-create [data-fm-name]', 5);
             $I->fillField('#sf-file-manager-create [data-fm-name]', 'codecept-fm');
             $I->click('#sf-file-manager-create [data-fm-action="create-save"]');
-            $I->waitForElementVisible(self::WINDOW . ' .file-card[data-fm-path="' . self::FOLDER . '"]', 10);
+            $I->waitForElementVisible(self::WINDOW . ' .fm-card[data-fm-path="' . self::FOLDER . '"]', 10);
             $I->assertDirectoryExists($dir);
 
             // папка открывается кликом; пустая — сначала загрузка, потом «В папке пока нет файлов»
@@ -72,7 +72,7 @@ class FileManagerCest
             $I->fillField('#sf-file-manager-rename [data-fm-name]', 'renamed.webp');
             $I->waitForElement('#sf-file-manager-rename [data-fm-action="rename-save"]:not([disabled])', 10);
             $I->click('#sf-file-manager-rename [data-fm-action="rename-save"]');
-            $renamed = self::WINDOW . ' .file-card[data-fm-path="' . self::FOLDER . '/renamed.webp"]';
+            $renamed = self::WINDOW . ' .fm-card[data-fm-path="' . self::FOLDER . '/renamed.webp"]';
             $I->waitForElementVisible($renamed, 10);
             $I->assertFileExists($dir . '/renamed.webp');
 
@@ -84,7 +84,7 @@ class FileManagerCest
             $I->waitForElement('#sf-file-manager-rename [data-fm-action="rename-save"]:not([disabled])', 10);
             $I->click('#sf-file-manager-rename [data-fm-action="rename-save"]');
             $I->waitForText('Недопустимое имя', 10);
-            $I->click('#sf-file-manager-rename [data-modal-close]');
+            $I->click('#sf-file-manager-rename .fm-modal__close');
             $I->assertFileExists($dir . '/renamed.webp');
 
             // удаление папки — после подтверждения, окно возвращается в /images
