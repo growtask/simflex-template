@@ -7,6 +7,8 @@
 
 ## [4.0.0] — не выпущена
 
+- `LayoutStylesTest`: каждая CSS-переменная цвета без запасного значения объявлена в палитре.
+- Тесты компонентов магазина (часть 6c, чек корзины): `MarketCheckComponentsTest` (3), `MarketCheckCest` (1).
 - Тесты компонентов магазина (часть 6b, строки корзины): `MarketCartComponentsTest` (3), `MarketCartCest` (1).
 - Тесты компонентов магазина (часть 6a, формы): `MarketFormComponentsTest` (3), `MarketFormCest` (2).
 - Тесты компонентов каталога (часть 5f, сравнение): `CompareComponentsTest` (4), `CatalogCompareCest` (1).
