@@ -34,4 +34,25 @@ class CatalogProductPageCest
         $I->waitForElementNotVisible('#gallery-fullhd-light-lightbox', 5);
         $I->dontSeeLogProblems();
     }
+
+    public function choiceShowsValueAndBuyAddsToCart(AcceptanceTester $I): void
+    {
+        $I->amOnPage('/ui?component=Catalog/ProductPage/ProductPageChoice');
+        $I->waitForJS('return !!(window.SfUi && window.SfUi.core) && document.readyState === "complete"', 10);
+        $I->executeJS('document.querySelector(".product-choice").setAttribute("data-test-choice", ""); '
+            . 'document.querySelector(".product-choice").scrollIntoView({block: "start", behavior: "instant"})');
+        $I->click('[data-test-choice] label[for$="-1"]');
+        $I->assertSame('2', $I->executeJS('return document.querySelector("[data-test-choice] [data-sf-product-choice-value]").textContent'));
+
+        $I->amOnPage('/ui?component=Catalog/ProductPage/ProductPageBuy');
+        $I->waitForJS('return !!(window.SfUi && window.SfUi.core) && document.readyState === "complete"', 10);
+        $I->executeJS('window.__buy = 0; document.addEventListener("sf:product-buy", () => window.__buy++); '
+            . 'const b = document.querySelector(".product-buy"); b.setAttribute("data-test-buy", ""); '
+            . 'b.scrollIntoView({block: "start", behavior: "instant"})');
+        $I->click('[data-test-buy] [data-sf-buy-now]');
+        $I->assertSame(1, $I->executeJS('return window.__buy'));
+        $I->click('[data-test-buy] [data-sf-product-cart-add]');
+        $I->waitForElementVisible('[data-test-buy] [data-sf-product-cart-qty]', 5);
+        $I->dontSeeLogProblems();
+    }
 }
