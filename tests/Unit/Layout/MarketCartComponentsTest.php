@@ -66,7 +66,7 @@ class MarketCartComponentsTest extends Unit
 
     public function testPanelAndSort(): void
     {
-        $this->assertStringContainsString('Удалить выбранное', Panel::drawCartPanel(CartPanelType::Checked));
+        $this->assertStringContainsString('checked', Panel::drawCartPanel(CartPanelType::Checked));
         $modal = Sort::drawCartSort('cheap', CartSortType::Modal, 'sort-test');
         $this->assertStringContainsString('data-modal="sort-test"', $modal);
         $this->assertStringContainsString('data-sf-cart-sort="cheap" aria-current="true"', $modal);

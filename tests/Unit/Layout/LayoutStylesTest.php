@@ -116,6 +116,25 @@ class LayoutStylesTest extends Unit
         $this->assertSame([], $bad, 'Цвета и тени — токены --color-*, --shadow-* (исключения — в COLOR_EXCEPTIONS)');
     }
 
+    public function testColorVariablesExist(): void
+    {
+        $path = dirname((string)(new \ReflectionClass(LayoutFoundations::class))->getFileName())
+            . '/assetsGlobal/styles/abstract/_colors.scss';
+        preg_match_all('/(--color-[\w-]+)\s*:/', (string)file_get_contents($path), $matches);
+        $defined = array_flip($matches[1]);
+        $bad = [];
+        foreach ($this->styles() as $component => $css) {
+            // переменная с запасным значением и собранная из частей (#{...}) не проверяются
+            preg_match_all('/var\(\s*(--color-[\w-]+)\s*\)/', $css, $matches);
+            foreach ($matches[1] as $name) {
+                if (!isset($defined[$name]) && !preg_match('/' . preg_quote($name, '/') . '\s*:/', $css)) {
+                    $bad[$component . ': ' . $name] = true;
+                }
+            }
+        }
+        $this->assertSame([], array_keys($bad), 'Цветовые переменные есть в _colors.scss');
+    }
+
     public function testInteractiveStylesHaveFocus(): void
     {
         $bad = [];
