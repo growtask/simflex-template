@@ -7,6 +7,7 @@
 
 ## [4.0.0] — не выпущена
 
+- Тесты компонентов каталога (часть 5e, галерея): `ProductPageGalleryComponentsTest` (4), `CatalogProductPageCest`.
 - Тесты компонентов каталога (часть 5d): `SpecVariantComponentsTest` (6), `CatalogSpecVariantCest` (вкладки и поиск
   характеристик, копирование, выбор варианта, таблица размеров).
 - Тесты компонентов каталога (часть 5c): `FilterListingComponentsTest` (6), `CatalogFilterCest` (раскрытие и сброс группы,
