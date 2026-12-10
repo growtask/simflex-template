@@ -9,21 +9,6 @@ use Tests\Support\AcceptanceTester;
  */
 class CatalogCompareCest
 {
-    public function _before(AcceptanceTester $I): void
-    {
-        $I->haveUiShowcasePage();
-    }
-
-    public function _after(AcceptanceTester $I): void
-    {
-        $I->removeUiShowcasePage();
-    }
-
-    public function _failed(AcceptanceTester $I): void
-    {
-        $I->removeUiShowcasePage();
-    }
-
     public function differencesSectionsAndColumns(AcceptanceTester $I): void
     {
         $I->amOnPage('/ui?component=Catalog/Compare/ComparePanel');
