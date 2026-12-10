@@ -70,4 +70,33 @@ class CatalogProductPageCest
         $I->waitForElementVisible('#info-window-light-about', 5);
         $I->dontSeeLogProblems();
     }
+
+    public function shareStoresAndBundleReact(AcceptanceTester $I): void
+    {
+        $I->amOnPage('/ui?component=Catalog/ProductPage/ProductPagePanel');
+        $I->waitForJS('return !!(window.SfUi && window.SfUi.core) && document.readyState === "complete"', 10);
+        $I->executeJS('const p = document.querySelector(".product-panel"); p.setAttribute("data-test-panel", ""); '
+            . 'p.scrollIntoView({block: "center", behavior: "instant"})');
+        $I->click('[data-test-panel] [data-sf-share]');
+        $I->waitForElementVisible('[data-test-panel] .product-share', 5);
+        $I->pressKey('body', \Facebook\WebDriver\WebDriverKeys::ESCAPE);
+        $I->waitForElementNotVisible('[data-test-panel] .product-share', 5);
+
+        $I->amOnPage('/ui?component=Catalog/ProductPage/ProductPageStores');
+        $I->waitForJS('return !!(window.SfUi && window.SfUi.core) && document.readyState === "complete"', 10);
+        $I->executeJS('const s = document.querySelector(".product-stores"); s.setAttribute("data-test-stores", ""); '
+            . 's.scrollIntoView({block: "start", behavior: "instant"})');
+        $I->fillField('[data-test-stores] .product-stores__search', 'парк');
+        $I->assertSame(1, $I->executeJS('return document.querySelectorAll("[data-test-stores] .product-stores__store:not([hidden])").length'));
+
+        $I->amOnPage('/ui?component=Catalog/ProductPage/ProductPageBundle');
+        $I->waitForJS('return !!(window.SfUi && window.SfUi.core) && document.readyState === "complete"', 10);
+        $I->executeJS('window.__ids = null; document.addEventListener("sf:bundle-add", (e) => window.__ids = e.detail.ids.join(",")); '
+            . 'const b = document.querySelector(".product-bundle"); b.setAttribute("data-test-bundle", ""); '
+            . 'b.scrollIntoView({block: "center", behavior: "instant"})');
+        $I->click('[data-test-bundle] .product-bundle__input[value="2"]');
+        $I->click('[data-test-bundle] [data-sf-bundle-add]');
+        $I->assertSame('1,3', $I->executeJS('return window.__ids'));
+        $I->dontSeeLogProblems();
+    }
 }
