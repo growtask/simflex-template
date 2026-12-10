@@ -7,6 +7,7 @@ namespace Tests\Support\Extension;
 use Codeception\Event\TestEvent;
 use Codeception\Events;
 use Codeception\Extension;
+use Tests\Support\SiteLog;
 
 /**
  * Очищает сегодняшний лог перед каждым тестом, чтобы тест оценивал только то, что записал сам
@@ -21,7 +22,7 @@ class LogCleaner extends Extension
 
     public function clearLog(TestEvent $e): void
     {
-        $file = 'log/' . date('Y-m-d') . '.log';
+        $file = SiteLog::getFile();
         if (is_file($file)) {
             file_put_contents($file, '');
         }
