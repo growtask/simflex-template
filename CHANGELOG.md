@@ -7,6 +7,7 @@
 
 ## [4.0.0] — не выпущена
 
+- Тесты компонентов магазина (часть 6b, строки корзины): `MarketCartComponentsTest` (3), `MarketCartCest` (1).
 - Тесты компонентов магазина (часть 6a, формы): `MarketFormComponentsTest` (3), `MarketFormCest` (2).
 - Тесты компонентов каталога (часть 5f, сравнение): `CompareComponentsTest` (4), `CatalogCompareCest` (1).
 - Тесты компонентов каталога (часть 5e, остальные блоки страницы товара): `ProductPageExtraComponentsTest` (5), в
