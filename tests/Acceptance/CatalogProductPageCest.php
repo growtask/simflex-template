@@ -55,4 +55,19 @@ class CatalogProductPageCest
         $I->waitForElementVisible('[data-test-buy] [data-sf-product-cart-qty]', 5);
         $I->dontSeeLogProblems();
     }
+
+    public function infoSwitchesTabsAndOpensWindow(AcceptanceTester $I): void
+    {
+        $I->amOnPage('/ui?component=Catalog/ProductPage/ProductPageInfo');
+        $I->waitForJS('return !!(window.SfUi && window.SfUi.core) && document.readyState === "complete"', 10);
+        $I->executeJS('document.querySelector(".product-info").scrollIntoView({block: "start", behavior: "instant"})');
+        $I->click('#info-light-default-specs-tab');
+        $I->assertTrue($I->executeJS('return document.getElementById("info-light-default-about").hidden '
+            . '&& !document.getElementById("info-light-default-specs").hidden'));
+
+        $I->executeJS('document.querySelector("[data-modal=info-window-light-about]").scrollIntoView({block: "center", behavior: "instant"})');
+        $I->click('[data-modal="info-window-light-about"]');
+        $I->waitForElementVisible('#info-window-light-about', 5);
+        $I->dontSeeLogProblems();
+    }
 }
