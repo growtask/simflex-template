@@ -7,6 +7,7 @@
 
 ## [4.0.0] — не выпущена
 
+- Тесты компонентов каталога (часть 5f, сравнение): `CompareComponentsTest` (4), `CatalogCompareCest` (1).
 - Тесты компонентов каталога (часть 5e, остальные блоки страницы товара): `ProductPageExtraComponentsTest` (5), в
   `CatalogProductPageCest` «Поделиться», магазины и набор.
 - Тесты компонентов каталога (часть 5e, информация о товаре): `ProductPageInfoComponentsTest` (3), в
