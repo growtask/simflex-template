@@ -23,6 +23,9 @@ class AcceptanceTester extends \Codeception\Actor
 {
     use _generated\AcceptanceTesterActions;
 
+    /** Заголовок страницы /ui, которую создаёт тест (по нему тест её и удаляет) */
+    private const UI_SHOWCASE_TITLE = 'Codecept UI';
+
     /**
      * Здесь объявляются свои действия
      */
@@ -142,6 +145,28 @@ class AcceptanceTester extends \Codeception\Actor
         $I->fillField('login[password]', '12345');
         $I->click('Войти');
         $I->waitForElement('.menu', 10);
+    }
+
+    /**
+     * Страница витрины UI /ui (шаблон ui): её создают в админке вручную, миграции её не добавляют. Тест создаёт
+     * свою страницу, если адрес свободен; убирает её removeUiShowcasePage()
+     */
+    public function haveUiShowcasePage(): void
+    {
+        if ($this->grabRowsFromSql("SELECT content_id FROM content WHERE path = '/ui'")) {
+            return;
+        }
+        $this->runSql(
+            "INSERT INTO content SET pid = NULL, active = 1, date = '2024-01-01', title = ?, alias = 'ui', path = '/ui',"
+            . " short = '', text = '', params = '', file = '', photo = '', template = 'ui', npp = 0",
+            [self::UI_SHOWCASE_TITLE]
+        );
+    }
+
+    /** Убрать страницу витрины, созданную haveUiShowcasePage(); страницу из админки не трогает */
+    public function removeUiShowcasePage(): void
+    {
+        $this->runSql("DELETE FROM content WHERE path = '/ui' AND title = ?", [self::UI_SHOWCASE_TITLE]);
     }
 
     /**

@@ -7,6 +7,9 @@
 
 ## [4.0.0] — не выпущена
 
+- Тесты компонентов каталога и магазина перенесены в пакеты `simflex/catalog` и `simflex/ecom` (unit
+  `*ComponentsTest`, acceptance `Catalog*Cest`, `Market*Cest`). Тесты витрины `/ui` создают страницу сами:
+  `AcceptanceTester::haveUiShowcasePage()` и `removeUiShowcasePage()`.
 - Тесты HTTPS за прокси (`Request::isHttps()` ядра): unit `Core/RequestHttpsTest` — `X-Forwarded-Proto` только от
   доверенного прокси, последнее значение списка, регистр, пустые и неверные значения, пустой `trustedProxies`,
   флаг `Secure` cookie «Запомнить меня» и сессии; acceptance `Admin/LoginCest::tryToSetSecureCookiesBehindTrustedProxy`
