@@ -123,91 +123,88 @@ $figmaAll = LayoutShowcase::getAllFigmaDocs();
 $figmaTotal = array_sum(array_map('count', $figmaAll));
 ?>
 <?php
-// Группы меню: номер нужен для сворачивания (состояние хранится в браузере), группа текущей страницы при загрузке раскрыта
-$navCounter = 0;
-$navActive = '';
-foreach (['Начало' => $startPages, 'Основы' => LayoutFoundations::PAGES] as $pagesGroup) {
-    $navCounter++;
-    if (isset($pagesGroup[$page])) {
-        $navActive = 'g' . $navCounter;
-    }
-}
-foreach ($menu as $groups) {
-    foreach ($groups as $items) {
-        $navCounter++;
-        foreach ($items as $item) {
-            if ($item['key'] === $key) {
-                $navActive = 'g' . $navCounter;
-            }
-        }
-    }
-}
-$navCounter = 0;
+// Меню: раздел => прямые ссылки и свёрнутые группы. Группа из одного компонента показывается ссылкой
+$navLink = static function (string $url, string $title, bool $isActive, string $search, string $tag = '') use ($h): string {
+    return '<li data-nav-item="' . $h(mb_strtolower($search)) . '"><a class="docs-nav__link'
+        . ($isActive ? ' docs-nav__link_active' : '') . '" href="' . $h($url) . '"'
+        . ($isActive ? ' aria-current="page"' : '') . '><span>' . $h($title) . '</span>'
+        . ($tag !== '' ? '<span class="docs-nav__tag">' . $h($tag) . '</span>' : '') . '</a></li>';
+};
+$componentLink = static function (array $item, string $context) use ($navLink, $link, $key): string {
+    $tag = $item['inSite'] ? ($item['overrides'] ? 'App ≠ ядро' : 'App') : '';
+
+    // поиск и по-русски: названия наборов Figma и их описания («кнопка», «корзина»)
+    $docs = LayoutShowcase::getFigmaDocs($item['key']);
+    $words = implode(' ', array_merge(array_column($docs, 'set'), array_column($docs, 'what')));
+    $search = implode(' ', [$context, $item['key'], $words]);
+
+    return $navLink($link($item['key']), $item['name'], $item['key'] === $key, $search, $tag);
+};
 ?>
-<div class="docs" x-data="uiShowcase" :data-theme="theme" data-nav-active="<?= $navActive ?>">
-    <aside class="docs-side" aria-label="Компоненты">
+<div class="docs" x-data="uiShowcase" :data-theme="theme">
+    <aside class="docs-side" :class="{ 'docs-side_open': isMenuOpen }" aria-label="Компоненты">
         <div class="docs-tools">
-            <input type="search" class="docs-search" x-model="query" placeholder="Поиск компонента"
-                   aria-label="Поиск компонента">
-            <div class="docs-theme-switch" role="group" aria-label="Тема страницы">
-                <?php foreach (LayoutShowcase::THEMES as $theme => $title): ?>
-                    <button type="button" class="docs-chip-btn" :aria-pressed="theme === '<?= $theme ?>'"
-                            @click="setTheme('<?= $theme ?>')"><?= $h($title) ?></button>
-                <?php endforeach; ?>
+            <div class="docs-tools__row">
+                <input type="search" class="docs-search" x-ref="search" x-model="query" placeholder="Поиск  ( / )"
+                       aria-label="Поиск компонента" @keydown.enter.prevent="openFound()"
+                       @keydown.arrow-down.prevent="moveFound(1)" @keydown.arrow-up.prevent="moveFound(-1)"
+                       @keydown.escape="query = ''">
+                <button type="button" class="docs-chip-btn docs-menu-btn" :aria-expanded="isMenuOpen"
+                        @click="isMenuOpen = !isMenuOpen">Меню</button>
+            </div>
+            <div class="docs-tools__row docs-tools__row_options">
+                <div class="docs-theme-switch" role="group" aria-label="Тема страницы">
+                    <?php foreach (LayoutShowcase::THEMES as $theme => $title): ?>
+                        <button type="button" class="docs-chip-btn" :aria-pressed="theme === '<?= $theme ?>'"
+                                @click="setTheme('<?= $theme ?>')"><?= $h($title) ?></button>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button" class="docs-chip-btn" @click="closeAll()">Свернуть всё</button>
             </div>
         </div>
-        <div class="docs-nav-tools">
-            <button type="button" class="docs-chip-btn" @click="closeAll()">Свернуть все</button>
-            <button type="button" class="docs-chip-btn" @click="openAll()">Развернуть все</button>
-        </div>
-        <nav class="docs-nav">
-            <?php foreach (['Начало' => $startPages, 'Основы' => LayoutFoundations::PAGES] as $groupTitle => $groupPages): ?>
-                <?php $navId = 'g' . ++$navCounter; ?>
-                <div class="docs-nav__group" x-show='anyMatch(<?= $h(json_encode(array_merge([$groupTitle], array_values($groupPages)), JSON_UNESCAPED_UNICODE)) ?>)'>
-                    <div class="docs-nav__title">
-                        <button type="button" class="docs-nav__toggle" :aria-expanded="isOpen('<?= $navId ?>')" aria-controls="nav-<?= $navId ?>"
-                                @click="toggleGroup('<?= $navId ?>')"><span class="docs-nav__chevron" aria-hidden="true"></span><?= $h($groupTitle) ?></button>
-                    </div>
-                    <ul class="docs-nav__list" id="nav-<?= $navId ?>" x-show="isOpen('<?= $navId ?>')">
-                        <?php foreach ($groupPages as $pageKey => $pageTitle): ?>
-                            <li>
-                                <a class="docs-nav__link<?= $pageKey === $page ? ' docs-nav__link_active' : '' ?>"
-                                   href="<?= $h($pageLink($pageKey)) ?>"
-                                   <?= $pageKey === $page ? 'aria-current="page"' : '' ?>><?= $h($pageTitle) ?></a>
-                            </li>
+        <nav class="docs-nav" x-ref="nav">
+            <?php foreach (['Начало' => $startPages, 'Основы' => LayoutFoundations::PAGES] as $sectionTitle => $sectionPages): ?>
+                <div class="docs-nav__section" data-nav-section>
+                    <div class="docs-nav__title"><?= $h($sectionTitle) ?></div>
+                    <ul class="docs-nav__list">
+                        <?php foreach ($sectionPages as $pageKey => $pageTitle): ?>
+                            <?= $navLink($pageLink($pageKey), $pageTitle, $pageKey === $page, $sectionTitle . ' ' . $pageTitle) ?>
                         <?php endforeach; ?>
                     </ul>
                 </div>
             <?php endforeach; ?>
             <?php foreach ($menu as $section => $groups): ?>
-                <?php foreach ($groups as $group => $items): ?>
-                    <?php $texts = array_map(static fn(array $item): string => $item['name'] . ' ' . $group, $items); ?>
-                    <?php $navId = 'g' . ++$navCounter; ?>
-                    <div class="docs-nav__group" x-show='anyMatch(<?= $h(json_encode(array_values($texts), JSON_UNESCAPED_UNICODE)) ?>)'>
-                        <div class="docs-nav__title">
-                            <button type="button" class="docs-nav__toggle" :aria-expanded="isOpen('<?= $navId ?>')" aria-controls="nav-<?= $navId ?>"
-                                    aria-label="Свернуть или развернуть группу" @click="toggleGroup('<?= $navId ?>')"><span class="docs-nav__chevron" aria-hidden="true"></span><?php if ($group === ''): ?><?= $h($sections[$section]) ?><?php endif; ?></button>
-                            <?php if ($group !== ''): ?>
-                                <a class="docs-nav__title-link" href="<?= $h($blockLink($section . '/' . $group)) ?>"><?= $h($sections[$section] . ' · ' . $blockTitle($group)) ?></a>
+                <div class="docs-nav__section" data-nav-section>
+                    <div class="docs-nav__title"><?= $h($sections[$section]) ?></div>
+                    <ul class="docs-nav__list">
+                        <?php foreach ($groups as $group => $items): ?>
+                            <?php if ($group === '' || count($items) === 1): ?>
+                                <?php foreach ($items as $item): ?>
+                                    <?= $componentLink($item, $sections[$section] . ($group === '' ? '' : ' ' . $blockTitle($group))) ?>
+                                <?php endforeach; ?>
+                                <?php continue; ?>
                             <?php endif; ?>
-                        </div>
-                        <ul class="docs-nav__list" id="nav-<?= $navId ?>" x-show="isOpen('<?= $navId ?>')">
-                            <?php foreach ($items as $item): ?>
-                                <li x-show="matches('<?= $h(addslashes($item['name'] . ' ' . $group)) ?>')">
-                                    <a class="docs-nav__link<?= $item['key'] === $key ? ' docs-nav__link_active' : '' ?>"
-                                       href="<?= $h($link($item['key'])) ?>"
-                                       <?= $item['key'] === $key ? 'aria-current="page"' : '' ?>>
-                                        <?= $h($item['name']) ?>
-                                        <?php if ($item['inSite']): ?>
-                                            <span class="docs-nav__tag"><?= $item['overrides'] ? 'App ≠ ядро' : 'App' ?></span>
-                                        <?php endif; ?>
-                                    </a>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </div>
-                <?php endforeach; ?>
+                            <?php $groupId = $section . '/' . $group; ?>
+                            <?php $isCurrent = isset($items[$key]) || ($page === 'block' && $blockKey === $groupId); ?>
+                            <li>
+                                <details class="docs-nav__group" data-nav-group="<?= $h($groupId) ?>"<?= $isCurrent ? ' data-nav-current open' : '' ?>>
+                                    <summary class="docs-nav__summary">
+                                        <span><?= $h($blockTitle($group)) ?></span>
+                                        <span class="docs-nav__count"><?= count($items) ?></span>
+                                    </summary>
+                                    <ul class="docs-nav__list docs-nav__list_sub">
+                                        <?= $navLink($blockLink($groupId), 'Обзор блока', $page === 'block' && $blockKey === $groupId, $blockTitle($group) . ' ' . $groupId) ?>
+                                        <?php foreach ($items as $item): ?>
+                                            <?= $componentLink($item, $sections[$section] . ' ' . $blockTitle($group)) ?>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </details>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
             <?php endforeach; ?>
+            <p class="docs-nav__empty" x-show="isNothingFound" x-cloak>Ничего не найдено</p>
             <?php if (!$components): ?>
                 <p class="docs-nav__empty">Нет компонентов с demo.tpl.</p>
             <?php endif; ?>
