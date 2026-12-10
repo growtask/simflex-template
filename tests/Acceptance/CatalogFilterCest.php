@@ -10,21 +10,6 @@ use Tests\Support\AcceptanceTester;
  */
 class CatalogFilterCest
 {
-    public function _before(AcceptanceTester $I): void
-    {
-        $I->haveUiShowcasePage();
-    }
-
-    public function _after(AcceptanceTester $I): void
-    {
-        $I->removeUiShowcasePage();
-    }
-
-    public function _failed(AcceptanceTester $I): void
-    {
-        $I->removeUiShowcasePage();
-    }
-
     private function open(AcceptanceTester $I, string $component): void
     {
         $I->amOnPage('/ui?component=' . $component);

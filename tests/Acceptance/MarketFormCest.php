@@ -9,21 +9,6 @@ use Tests\Support\AcceptanceTester;
  */
 class MarketFormCest
 {
-    public function _before(AcceptanceTester $I): void
-    {
-        $I->haveUiShowcasePage();
-    }
-
-    public function _after(AcceptanceTester $I): void
-    {
-        $I->removeUiShowcasePage();
-    }
-
-    public function _failed(AcceptanceTester $I): void
-    {
-        $I->removeUiShowcasePage();
-    }
-
     public function passwordStrengthAndCheck(AcceptanceTester $I): void
     {
         $I->amOnPage('/ui?component=Market/Form/FormNewPassword');

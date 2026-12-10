@@ -9,21 +9,6 @@ use Tests\Support\AcceptanceTester;
  */
 class MarketCartCest
 {
-    public function _before(AcceptanceTester $I): void
-    {
-        $I->haveUiShowcasePage();
-    }
-
-    public function _after(AcceptanceTester $I): void
-    {
-        $I->removeUiShowcasePage();
-    }
-
-    public function _failed(AcceptanceTester $I): void
-    {
-        $I->removeUiShowcasePage();
-    }
-
     public function rowMenuQuantityAndGroup(AcceptanceTester $I): void
     {
         $I->amOnPage('/ui?component=Market/Cart/CartList');
