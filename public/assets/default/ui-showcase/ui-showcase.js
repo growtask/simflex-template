@@ -1,5 +1,5 @@
 /* Витрина UI-компонентов (Extensions/Content/tpl/ui.tpl): поведение страницы на Alpine.js. Подключается до alpine.min.js.
- * Страницу целиком рисует PHP; здесь только поиск по меню, тема страницы, вкладки тем и подсветка раздела
+ * Страницу целиком рисует PHP; здесь только меню (группы и поиск), тема страницы, вкладки тем и подсветка раздела
  * в «На странице». */
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('uiShowcase', () => ({
@@ -9,20 +9,19 @@ document.addEventListener('alpine:init', () => {
         mode: 'both',
         query: '',
         active: '',
-        // свёрнутые группы меню (g1, g2…), хранятся в браузере
-        closed: [],
+        // меню на телефоне раскрыто
+        isMenuOpen: false,
+        isNothingFound: false,
+        foundIndex: -1,
 
         init() {
             try {
                 this.theme = localStorage.getItem('sfShowcaseTheme') === 'dark' ? 'dark' : 'light';
                 this.mode = localStorage.getItem('sfShowcaseMode') || 'both';
-                this.closed = JSON.parse(localStorage.getItem('sfShowcaseNavClosed') || '[]');
             } catch (e) {
                 // хранилище недоступно - остаются значения по умолчанию
             }
-            // группа текущей страницы при загрузке раскрыта
-            const current = this.$el.dataset.navActive;
-            this.closed = this.closed.filter((id) => id !== current);
+            this.initNav();
             this.observeSections();
         },
 
@@ -44,36 +43,108 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        // группа меню раскрыта: при поиске раскрыты все, иначе по сохранённому выбору
-        isOpen(id) {
-            return this.query.trim() !== '' || !this.closed.includes(id);
+        // группы меню — <details>; раскрытые хранятся в браузере, группа текущей страницы раскрыта всегда
+        initNav() {
+            const nav = this.$refs.nav;
+            const opened = this.read(localStorage, 'sfShowcaseNavOpen', []);
+            nav.querySelectorAll('[data-nav-group]').forEach((group) => {
+                group.open = group.hasAttribute('data-nav-current') || opened.includes(group.dataset.navGroup);
+                group.addEventListener('toggle', () => this.saveOpened());
+            });
+
+            // меню остаётся на том же месте после перехода, текущий пункт всегда виден
+            const side = nav.closest('.docs-side');
+            side.scrollTop = this.read(sessionStorage, 'sfShowcaseNavScroll', 0);
+            window.addEventListener('pagehide', () => sessionStorage.setItem('sfShowcaseNavScroll', side.scrollTop));
+            requestAnimationFrame(() => {
+                const link = nav.querySelector('.docs-nav__link_active');
+                if (!link) {
+                    return;
+                }
+                const box = link.getBoundingClientRect();
+                const area = side.getBoundingClientRect();
+                const top = area.top + side.querySelector('.docs-tools').offsetHeight;
+                if (box.top < top || box.bottom > area.bottom) {
+                    side.scrollTop += box.top - area.top - side.clientHeight / 2;
+                }
+            });
+
+            this.$watch('query', () => this.filterNav());
+            document.addEventListener('keydown', (event) => {
+                if (event.key === '/' && !event.target.closest('input, textarea, select, [contenteditable]')) {
+                    event.preventDefault();
+                    this.$refs.search.focus();
+                }
+            });
         },
 
-        toggleGroup(id) {
-            this.closed = this.isOpen(id) ? [...this.closed, id] : this.closed.filter((item) => item !== id);
-            this.store('sfShowcaseNavClosed', JSON.stringify(this.closed));
+        read(storage, key, fallback) {
+            try {
+                return JSON.parse(storage.getItem(key)) ?? fallback;
+            } catch (e) {
+                return fallback;
+            }
+        },
+
+        saveOpened() {
+            // раскрытое поиском не запоминается
+            if (this.query.trim() !== '') {
+                return;
+            }
+            const opened = [...this.$refs.nav.querySelectorAll('[data-nav-group][open]')].map((group) => group.dataset.navGroup);
+            this.store('sfShowcaseNavOpen', JSON.stringify(opened));
         },
 
         closeAll() {
-            this.closed = [...document.querySelectorAll('.docs-nav__toggle[aria-controls]')]
-                .map((button) => button.getAttribute('aria-controls').replace('nav-', ''));
-            this.store('sfShowcaseNavClosed', JSON.stringify(this.closed));
+            this.query = '';
+            this.$refs.nav.querySelectorAll('[data-nav-group]').forEach((group) => { group.open = false; });
+            this.store('sfShowcaseNavOpen', '[]');
         },
 
-        openAll() {
-            this.closed = [];
-            this.store('sfShowcaseNavClosed', '[]');
+        // поиск по названию компонента, группы и раздела: все слова запроса должны найтись
+        filterNav() {
+            const words = this.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            const nav = this.$refs.nav;
+            nav.querySelectorAll('[data-nav-item]').forEach((item) => {
+                item.hidden = !words.every((word) => item.dataset.navItem.includes(word));
+            });
+            const opened = this.read(localStorage, 'sfShowcaseNavOpen', []);
+            nav.querySelectorAll('[data-nav-group]').forEach((group) => {
+                const isFound = !!group.querySelector('[data-nav-item]:not([hidden])');
+                group.parentElement.hidden = !isFound;
+                group.open = words.length
+                    ? isFound
+                    : group.hasAttribute('data-nav-current') || opened.includes(group.dataset.navGroup);
+            });
+            nav.querySelectorAll('[data-nav-section]').forEach((section) => {
+                section.hidden = !section.querySelector('[data-nav-item]:not([hidden])');
+            });
+            this.isNothingFound = !nav.querySelector('[data-nav-section]:not([hidden])');
+            this.markFound(words.length ? 0 : -1);
         },
 
-        // пункт меню виден, если в названии или группе есть строка поиска
-        matches(text) {
-            const query = this.query.trim().toLowerCase();
-            return query === '' || text.toLowerCase().includes(query);
+        foundLinks() {
+            return [...this.$refs.nav.querySelectorAll('[data-nav-item]:not([hidden]) > a')];
         },
 
-        // группа видна, если подходит хотя бы один её пункт
-        anyMatch(texts) {
-            return texts.some((text) => this.matches(text));
+        markFound(index) {
+            this.foundIndex = index;
+            this.foundLinks().forEach((link, i) => link.classList.toggle('docs-nav__link_found', i === index));
+            this.$refs.nav.querySelector('.docs-nav__link_found')?.scrollIntoView({block: 'nearest'});
+        },
+
+        moveFound(step) {
+            const count = this.foundLinks().length;
+            if (this.query.trim() !== '' && count) {
+                this.markFound((this.foundIndex + step + count) % count);
+            }
+        },
+
+        openFound() {
+            const link = this.query.trim() !== '' && this.foundLinks()[this.foundIndex];
+            if (link) {
+                window.location.href = link.href;
+            }
         },
 
         observeSections() {
