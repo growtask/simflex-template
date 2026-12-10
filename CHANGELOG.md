@@ -7,6 +7,8 @@
 
 ## [4.0.0] — не выпущена
 
+- Тесты: файл лога сайта выбирается по дате в часовом поясе сайта (`TIMEZONE`, `tests/Support/SiteLog.php`), а не
+  консоли тестов (UTC): с полуночи сайта до полуночи UTC тесты, которые ждут записи в логе, падали.
 - Тесты компонентов каталога и магазина перенесены в пакеты `simflex/catalog` и `simflex/ecom` (unit
   `*ComponentsTest`, acceptance `Catalog*Cest`, `Market*Cest`). Тесты витрины `/ui` создают страницу сами:
   `AcceptanceTester::haveUiShowcasePage()` и `removeUiShowcasePage()`.

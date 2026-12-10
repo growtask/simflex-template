@@ -43,7 +43,7 @@ class AcceptanceTester extends \Codeception\Actor
      */
     public function logFile(): string
     {
-        return 'log/' . date('Y-m-d') . '.log';
+        return SiteLog::getFile();
     }
 
     /**
