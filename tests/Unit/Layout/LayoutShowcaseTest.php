@@ -129,9 +129,46 @@ class LayoutShowcaseTest extends Unit
         $this->assertSame([], LayoutShowcase::getComponents('Nope'));
     }
 
+    /**
+     * Компоненты витрины для сквозных проверок. Переменная окружения SHOWCASE_ONLY (ключи или начала ключей через
+     * запятую, например Market/Bonuses) ограничивает их новыми компонентами; без неё проверяются все
+     *
+     * @return array<string, array>
+     */
+    private function showcaseComponents(): array
+    {
+        $components = LayoutShowcase::getComponents();
+        $only = array_filter(array_map('trim', explode(',', (string)getenv('SHOWCASE_ONLY'))));
+        if (!$only) {
+            return $components;
+        }
+        $selected = array_filter(
+            $components,
+            static fn(string $key): bool => array_filter(
+                $only,
+                static fn(string $prefix): bool => $key === $prefix || str_starts_with($key, rtrim($prefix, '/') . '/')
+            ) !== [],
+            ARRAY_FILTER_USE_KEY
+        );
+        $this->assertNotSame([], $selected, 'SHOWCASE_ONLY не подходит ни к одному компоненту');
+
+        return $selected;
+    }
+
+    /** Минимальное число проверенных компонентов имеет смысл только для полного прогона */
+    private function assertCheckedAtLeast(int $min, int $checked): void
+    {
+        if (getenv('SHOWCASE_ONLY')) {
+            $this->assertGreaterThan(0, $checked);
+
+            return;
+        }
+        $this->assertGreaterThan($min, $checked);
+    }
+
     public function testRendersEveryDemoInLightAndDarkTheme(): void
     {
-        foreach (array_keys(LayoutShowcase::getComponents()) as $key) {
+        foreach (array_keys($this->showcaseComponents()) as $key) {
             foreach (array_keys(LayoutShowcase::THEMES) as $theme) {
                 $html = LayoutShowcase::renderDemo($key, $theme);
                 // тосты не зависят от темы: демо выводит их только в светлой
@@ -147,7 +184,7 @@ class LayoutShowcaseTest extends Unit
 
     public function testDemoCoversEveryEnumOfComponent(): void
     {
-        foreach (LayoutShowcase::getComponents() as $key => $component) {
+        foreach ($this->showcaseComponents() as $key => $component) {
             $demo = (string)file_get_contents($component['demo']);
             foreach (glob($component['root'] . '/' . $key . '/*.php') ?: [] as $file) {
                 $name = basename($file, '.php');
@@ -198,7 +235,7 @@ class LayoutShowcaseTest extends Unit
         $checked = 0;
         $backup = $this->resetLayoutManager();
         try {
-            foreach (LayoutShowcase::getComponents() as $key => $component) {
+            foreach ($this->showcaseComponents() as $key => $component) {
                 $root = $component['root'] . '/';
                 if (!is_file($root . $key . '/style.scss') || !is_file($root . $key . '/Layout.php')) {
                     continue;
@@ -213,7 +250,7 @@ class LayoutShowcaseTest extends Unit
             (new \ReflectionProperty(LayoutManager::class, 'usedLayouts'))->setValue(null, $backup[0]);
             (new \ReflectionProperty(LayoutManager::class, 'usedStyles'))->setValue(null, $backup[1]);
         }
-        $this->assertGreaterThan(30, $checked);
+        $this->assertCheckedAtLeast(30, $checked);
     }
 
     /**
@@ -226,7 +263,7 @@ class LayoutShowcaseTest extends Unit
         $checked = 0;
         $backup = $this->resetLayoutManager();
         try {
-            foreach (LayoutShowcase::getComponents() as $key => $component) {
+            foreach ($this->showcaseComponents() as $key => $component) {
                 $root = $component['root'] . '/';
                 if (!is_file($root . $key . '/style.scss')) {
                     continue;
@@ -254,7 +291,7 @@ class LayoutShowcaseTest extends Unit
             (new \ReflectionProperty(LayoutManager::class, 'usedLayouts'))->setValue(null, $backup[0]);
             (new \ReflectionProperty(LayoutManager::class, 'usedStyles'))->setValue(null, $backup[1]);
         }
-        $this->assertGreaterThan(20, $checked);
+        $this->assertCheckedAtLeast(20, $checked);
     }
 
     public function testDemoShowsComponentInThemeOfShowcase(): void
