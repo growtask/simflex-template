@@ -4,7 +4,7 @@ use Simflex\Core\Layout\Components\Common\Footer\Layout as Footer;
 use Simflex\Core\Layout\Components\Base\Form\FormCallback\FormCallbackLayout;
 use Simflex\Core\Layout\Components\Base\Form\FormCallback\Layout as Callback;
 use Simflex\Core\Layout\Components\Common\Header\Layout as Header;
-use Simflex\Core\Layout\Components\Common\HeaderBanner\Layout as HeaderBanner;
+use Simflex\Core\Layout\Components\Promo\Header\HeaderStatic\Layout as HeaderStatic;
 use Simflex\Core\Layout\Components\Base\Modal\ModalMain\Layout as Modal;
 use Simflex\Core\Layout\Components\Base\Modal\ModalMain\ModalMainSize;
 use Simflex\Core\System\Container;
@@ -19,7 +19,7 @@ $headerHtml = $footerHtml = $modalHtml = '';
 // Компоненты рисуются до вывода <head>: стили и скрипты компонентов собираются в $page->getMeta()
 if (!$bare) {
     $headerHtml = Header::drawHeader(
-        banner: HeaderBanner::drawHeaderBanner(
+        banner: HeaderStatic::drawHeaderStatic(
             text: (string)Settings::get('header_banner_text'),
             buttonText: (string)Settings::get('header_banner_button'),
             buttonLink: (string)Settings::get('header_banner_link'),

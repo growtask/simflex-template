@@ -4,12 +4,11 @@ namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
 use Simflex\Core\Layout\Components\Common\Header\Layout as Header;
-use Simflex\Core\Layout\Components\Common\HeaderBanner\Layout as HeaderBanner;
 use Simflex\Core\Layout\Components\Common\MobileMenu\Layout as MobileMenu;
 use Simflex\Core\System\Container;
 
 /**
- * Отрисовка шапки: строка над шапкой, Header, MobileMenu, пункты меню из дерева таблицы menu
+ * Отрисовка шапки: Header, MobileMenu, пункты меню из дерева таблицы menu
  */
 class HeaderComponentsTest extends Unit
 {
@@ -38,40 +37,6 @@ class HeaderComponentsTest extends Unit
             ]],
             ['text' => 'A & B', 'link' => '/ab', 'active' => false, 'children' => []],
         ];
-    }
-
-    public function testHeaderBannerEmptyTextOutputsNothing(): void
-    {
-        $this->assertSame('', HeaderBanner::drawHeaderBanner(text: '  '));
-    }
-
-    public function testHeaderBannerRegionButtonCloseAndEscaping(): void
-    {
-        $html = HeaderBanner::drawHeaderBanner(
-            text: 'Скидка <b>10%</b>',
-            buttonText: 'Подробнее',
-            buttonLink: '/sale'
-        );
-
-        $this->assertStringContainsString('role="region"', $html);
-        $this->assertStringContainsString('data-header-banner="' . HeaderBanner::getKey('Скидка <b>10%</b>', 'Подробнее', '/sale') . '"', $html);
-        $this->assertStringContainsString('Скидка &lt;b&gt;10%&lt;/b&gt;', $html);
-        $this->assertStringContainsString('href="/sale"', $html);
-        $this->assertStringContainsString('data-header-banner-close', $html);
-        $this->assertStringContainsString('aria-label="Закрыть"', $html);
-        $this->assertStringContainsString('localStorage', $html);
-        $this->assertStringContainsString('catch(e)', $html);
-    }
-
-    public function testHeaderBannerWithoutLinkHasNoButton(): void
-    {
-        $html = HeaderBanner::drawHeaderBanner(text: 'Текст', buttonText: 'Подробнее');
-        $this->assertStringNotContainsString('header-banner__button', $html);
-    }
-
-    public function testHeaderBannerKeyChangesWithContent(): void
-    {
-        $this->assertNotSame(HeaderBanner::getKey('a'), HeaderBanner::getKey('b'));
     }
 
     public function testNavUsesTabAndDropdownTab(): void

@@ -225,6 +225,8 @@
 
 /* ---------- разметка внутри demo.tpl ---------- */
 .ui-showcase__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.ui-showcase__fill { flex: 1 1 100%; min-width: 0; }
+.ui-showcase__row > .page-main { flex: 1 1 100%; min-width: 0; }
 .ui-showcase__row_tooltips { padding: 56px 120px; }
 .ui-showcase__row_dropdowns { padding-bottom: 320px; }
 .ui-showcase__field { display: block; width: 280px; }
