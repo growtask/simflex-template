@@ -7,6 +7,7 @@ use Simflex\Blog\Layout\Components\Blog\Cards\BlogCardArticle\BlogCardArticleSta
 use Simflex\Blog\Layout\Components\Blog\Cards\BlogCardArticle\BlogCardArticleType;
 use Simflex\Blog\Layout\Components\Blog\Cards\BlogCardArticle\Layout as Article;
 use Simflex\Blog\Layout\Components\Blog\Cards\BlogCardAuthor\Layout as Author;
+use Simflex\Blog\Layout\Components\Blog\Cards\BlogCardBadges\BlogCardBadgesSize;
 use Simflex\Blog\Layout\Components\Blog\Cards\BlogCardBadges\Layout as Badges;
 use Simflex\Blog\Layout\Components\Blog\Cards\BlogCardCategory\BlogCardCategoryType;
 use Simflex\Blog\Layout\Components\Blog\Cards\BlogCardCategory\Layout as Category;
@@ -44,9 +45,13 @@ class BlogCardsTest extends Unit
     {
         $this->assertSame('', Badges::drawBlogCardBadges());
         $html = Badges::drawBlogCardBadges(true, true, '24.10.2024', 'Кат<');
-        $this->assertStringContainsString('blog-badges__item_new', $html);
-        $this->assertStringContainsString('blog-badges__item_read', $html);
+        // Размер default собран из UI/Badge m, small остался своим
+        $this->assertStringContainsString('badge-success badge-size_m blog-badges__item', $html);
+        $this->assertStringContainsString('badge-secondary', $html);
         $this->assertStringContainsString('Кат&lt;', $html);
+        $this->assertStringNotContainsString('Кат<', $html);
+        $small = Badges::drawBlogCardBadges(true, false, '', '', size: BlogCardBadgesSize::Small);
+        $this->assertStringContainsString('blog-badges__item_new', $small);
     }
 
     public function testMainCard(): void
@@ -97,7 +102,7 @@ class BlogCardsTest extends Unit
     {
         $author = Author::drawBlogCardAuthor('Анна Петрова', '/a', 'Редактор', stats: ['1', '2', '3']);
         $this->assertStringContainsString('data-blog-follow', $author);
-        $this->assertSame(2, substr_count($author, 'blog-card-author__stat '));
+        $this->assertSame(2, substr_count($author, 'badge-size_m blog-card-author__stat'));
         $this->assertSame('', Author::drawBlogCardAuthor(''));
 
         $main = Category::drawBlogCardCategory('Доставка', '/c', '24 статьи', children: [['title' => 'Курьеры', 'link' => '/c/k'], 'Оплата']);
