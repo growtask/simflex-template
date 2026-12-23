@@ -240,4 +240,27 @@ class UiBehaviorCest
         $I->waitForElementNotVisible('#sf-tooltip-1', 3);
         $I->dontSeeLogProblems();
     }
+
+    public function navigationHidesLinksAndMarksSection(AcceptanceTester $I): void
+    {
+        $this->open($I, 'UI/Navigation/NavigationContents');
+        $I->executeJS('const t = document.querySelector("[data-navigation-contents-toggle]"); t.id = "test-toggle"; t.click()');
+        $I->seeElement('#test-toggle[aria-expanded="false"]');
+        $I->assertTrue($I->executeJS('return document.querySelector(".navigation-contents__links").hidden'));
+        // раздел вверху окна получает aria-current
+        $I->executeJS('const h = document.createElement("h2"); h.id = "navigation-contents-2"; h.style.cssText = "position:fixed;top:0;margin:0"; document.body.append(h); window.dispatchEvent(new Event("resize"))');
+        $I->waitForElement('.navigation-contents__item a[href="#navigation-contents-2"][aria-current="location"]', 2);
+        $I->dontSeeLogProblems();
+    }
+
+    public function progressFollowsScroll(AcceptanceTester $I): void
+    {
+        $this->open($I, 'UI/Navigation/NavigationProgress');
+        // демо рисует постоянные значения: следить за прокруткой страницы заставляем первый из них
+        $I->executeJS('document.querySelector(".navigation-progress").setAttribute("data-navigation-progress", ""); window.scrollTo({top: document.documentElement.scrollHeight, behavior: "instant"}); window.dispatchEvent(new Event("resize"))');
+        $I->waitForJS('return document.querySelector(".navigation-progress [role=progressbar]").getAttribute("aria-valuenow") === "100"', 3);
+        $I->executeJS('window.scrollTo({top: 0, behavior: "instant"}); window.dispatchEvent(new Event("resize"))');
+        $I->waitForJS('return document.querySelector(".navigation-progress [role=progressbar]").getAttribute("aria-valuenow") === "0"', 3);
+        $I->dontSeeLogProblems();
+    }
 }

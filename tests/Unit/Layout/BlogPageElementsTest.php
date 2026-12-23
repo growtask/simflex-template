@@ -6,7 +6,6 @@ use Codeception\Test\Unit;
 use Simflex\Blog\Layout\Components\Blog\Article\BlogAuthor\Layout as Author;
 use Simflex\Blog\Layout\Components\Blog\Article\BlogControls\Layout as Controls;
 use Simflex\Blog\Layout\Components\Blog\Article\BlogPager\Layout as Pager;
-use Simflex\Blog\Layout\Components\Blog\Article\BlogProgress\Layout as Progress;
 use Simflex\Blog\Layout\Components\Blog\Article\BlogRelated\Layout as Related;
 use Simflex\Blog\Layout\Components\Blog\Article\BlogStatus\BlogStatusState;
 use Simflex\Blog\Layout\Components\Blog\Article\BlogStatus\Layout as Status;
@@ -18,6 +17,7 @@ use Simflex\Blog\Layout\Components\Blog\Panel\BlogActions\Layout as Actions;
 use Simflex\Blog\Layout\Components\Blog\Panel\BlogFilter\BlogFilterType;
 use Simflex\Blog\Layout\Components\Blog\Panel\BlogFilter\Layout as Filter;
 use Simflex\Blog\Layout\Components\Blog\Panel\BlogPanel\Layout as Panel;
+use Simflex\Core\Layout\Components\UI\Navigation\NavigationProgress\Layout as Progress;
 use Simflex\Core\Layout\LayoutManager;
 
 /**
@@ -55,9 +55,9 @@ class BlogPageElementsTest extends Unit
 
     public function testProgressTracksOnlyWhenAsked(): void
     {
-        $this->assertStringContainsString('data-blog-progress="#post"', Progress::drawBlogProgress(target: '#post'));
-        $static = Progress::drawBlogProgress(40, fixed: false, track: false);
-        $this->assertStringNotContainsString('data-blog-progress', $static);
+        $this->assertStringContainsString('data-navigation-progress="#post"', Progress::drawNavigationProgress(target: '#post'));
+        $static = Progress::drawNavigationProgress(40, fixed: false, track: false);
+        $this->assertStringNotContainsString('data-navigation-progress', $static);
         $this->assertStringContainsString('aria-valuenow="40"', $static);
     }
 
