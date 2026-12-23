@@ -105,17 +105,6 @@ $statusTitles = $component ? [
     'replaced' => 'сайт заменяет ' . ($component['package'] === LayoutShowcase::PACKAGE_CORE ? 'ядро' : 'расширение'),
 ] : [];
 
-$toc = [];
-if ($component) {
-    if ($figmaDocs) {
-        $toc['figma'] = 'Описание из Figma';
-    }
-    $toc['variants'] = 'Все варианты';
-    if ($component['overrides']) {
-        $toc['override'] = 'Переопределение';
-    }
-}
-
 /** Образец цвета: градиенты и прозрачные значения рисуются поверх шахматки */
 $swatch = static fn(string $value): string => '<span class="docs-swatch" style="--swatch:' . htmlspecialchars($value) . '"></span>';
 
@@ -123,23 +112,41 @@ $figmaAll = LayoutShowcase::getAllFigmaDocs();
 $figmaTotal = array_sum(array_map('count', $figmaAll));
 ?>
 <?php
-// Меню: раздел => прямые ссылки и свёрнутые группы. Группа из одного компонента показывается ссылкой
-$navLink = static function (string $url, string $title, bool $isActive, string $search, string $tag = '') use ($h): string {
+// Меню: раздел => прямые ссылки и группы. Раскрыт только раздел текущей страницы, в нём - только текущая группа.
+// Группа из одного компонента показывается ссылкой
+
+/** Имя с приглушённым общим началом: в списке MarketCheckout* взгляд цепляется за Tab, Steps, Carrier */
+$navName = static function (string $name, string ...$prefixes) use ($h): string {
+    foreach ($prefixes as $prefix) {
+        if ($prefix !== '' && $name !== $prefix && str_starts_with($name, $prefix)) {
+            return '<span class="docs-nav__prefix">' . $h($prefix) . '</span>' . $h(substr($name, strlen($prefix)));
+        }
+    }
+
+    return $h($name);
+};
+$navLink = static function (string $url, string $titleHtml, bool $isActive, string $search, string $tag = '') use ($h): string {
     return '<li data-nav-item="' . $h(mb_strtolower($search)) . '"><a class="docs-nav__link'
         . ($isActive ? ' docs-nav__link_active' : '') . '" href="' . $h($url) . '"'
-        . ($isActive ? ' aria-current="page"' : '') . '><span>' . $h($title) . '</span>'
+        . ($isActive ? ' aria-current="page"' : '') . '><span class="docs-nav__name">' . $titleHtml . '</span>'
         . ($tag !== '' ? '<span class="docs-nav__tag">' . $h($tag) . '</span>' : '') . '</a></li>';
 };
-$componentLink = static function (array $item, string $context) use ($navLink, $link, $key): string {
+$componentLink = static function (array $item, string $context) use ($navLink, $navName, $link, $key): string {
     $tag = $item['inSite'] ? ($item['overrides'] ? 'App ≠ ядро' : 'App') : '';
 
     // поиск и по-русски: названия наборов Figma и их описания («кнопка», «корзина»)
     $docs = LayoutShowcase::getFigmaDocs($item['key']);
     $words = implode(' ', array_merge(array_column($docs, 'set'), array_column($docs, 'what')));
     $search = implode(' ', [$context, $item['key'], $words]);
+    $title = $navName($item['name'], $item['group'], $item['section']);
 
-    return $navLink($link($item['key']), $item['name'], $item['key'] === $key, $search, $tag);
+    return $navLink($link($item['key']), $title, $item['key'] === $key, $search, $tag);
 };
+$navSectionHead = static function (string $title, int $count) use ($h): string {
+    return '<summary class="docs-nav__title"><span class="docs-nav__name">' . $h($title) . '</span>'
+        . '<span class="docs-nav__count">' . $count . '</span></summary>';
+};
+$currentSection = $component['section'] ?? ($page === 'block' ? strstr($blockKey, '/', true) : '');
 ?>
 <div class="docs" x-data="uiShowcase" :data-theme="theme">
     <aside class="docs-side" :class="{ 'docs-side_open': isMenuOpen }" aria-label="Компоненты">
@@ -150,7 +157,7 @@ $componentLink = static function (array $item, string $context) use ($navLink, $
                        @keydown.arrow-down.prevent="moveFound(1)" @keydown.arrow-up.prevent="moveFound(-1)"
                        @keydown.escape="query = ''">
                 <button type="button" class="docs-chip-btn docs-menu-btn" :aria-expanded="isMenuOpen"
-                        @click="isMenuOpen = !isMenuOpen">Меню</button>
+                        @click="toggleMenu()">Меню</button>
             </div>
             <div class="docs-tools__row docs-tools__row_options">
                 <div class="docs-theme-switch" role="group" aria-label="Тема страницы">
@@ -159,23 +166,22 @@ $componentLink = static function (array $item, string $context) use ($navLink, $
                                 @click="setTheme('<?= $theme ?>')"><?= $h($title) ?></button>
                     <?php endforeach; ?>
                 </div>
-                <button type="button" class="docs-chip-btn" @click="closeAll()">Свернуть всё</button>
             </div>
         </div>
         <nav class="docs-nav" x-ref="nav">
             <?php foreach (['Начало' => $startPages, 'Основы' => LayoutFoundations::PAGES] as $sectionTitle => $sectionPages): ?>
-                <div class="docs-nav__section" data-nav-section>
-                    <div class="docs-nav__title"><?= $h($sectionTitle) ?></div>
+                <details class="docs-nav__section" data-nav-section<?= isset($sectionPages[$page]) ? ' data-nav-current open' : '' ?>>
+                    <?= $navSectionHead($sectionTitle, count($sectionPages)) ?>
                     <ul class="docs-nav__list">
                         <?php foreach ($sectionPages as $pageKey => $pageTitle): ?>
-                            <?= $navLink($pageLink($pageKey), $pageTitle, $pageKey === $page, $sectionTitle . ' ' . $pageTitle) ?>
+                            <?= $navLink($pageLink($pageKey), $h($pageTitle), $pageKey === $page, $sectionTitle . ' ' . $pageTitle) ?>
                         <?php endforeach; ?>
                     </ul>
-                </div>
+                </details>
             <?php endforeach; ?>
             <?php foreach ($menu as $section => $groups): ?>
-                <div class="docs-nav__section" data-nav-section>
-                    <div class="docs-nav__title"><?= $h($sections[$section]) ?></div>
+                <details class="docs-nav__section" data-nav-section<?= $section === $currentSection ? ' data-nav-current open' : '' ?>>
+                    <?= $navSectionHead($sections[$section], array_sum(array_map('count', $groups))) ?>
                     <ul class="docs-nav__list">
                         <?php foreach ($groups as $group => $items): ?>
                             <?php if ($group === '' || count($items) === 1): ?>
@@ -187,9 +193,9 @@ $componentLink = static function (array $item, string $context) use ($navLink, $
                             <?php $groupId = $section . '/' . $group; ?>
                             <?php $isCurrent = isset($items[$key]) || ($page === 'block' && $blockKey === $groupId); ?>
                             <li>
-                                <details class="docs-nav__group" data-nav-group="<?= $h($groupId) ?>"<?= $isCurrent ? ' data-nav-current open' : '' ?>>
+                                <details class="docs-nav__group" data-nav-group<?= $isCurrent ? ' data-nav-current open' : '' ?>>
                                     <summary class="docs-nav__summary">
-                                        <span><?= $h($blockTitle($group)) ?></span>
+                                        <span class="docs-nav__name"><?= $navName($blockTitle($group), $section) ?></span>
                                         <span class="docs-nav__count"><?= count($items) ?></span>
                                     </summary>
                                     <ul class="docs-nav__list docs-nav__list_sub">
@@ -202,7 +208,7 @@ $componentLink = static function (array $item, string $context) use ($navLink, $
                             </li>
                         <?php endforeach; ?>
                     </ul>
-                </div>
+                </details>
             <?php endforeach; ?>
             <p class="docs-nav__empty" x-show="isNothingFound" x-cloak>Ничего не найдено</p>
             <?php if (!$components): ?>
@@ -470,7 +476,7 @@ $componentLink = static function (array $item, string $context) use ($navLink, $
                     </div>
 
                     <?php if ($figmaDocs): ?>
-                        <h2 id="figma" class="docs-h2" data-docs-section><a href="#figma">Описание из Figma</a></h2>
+                        <h2 id="figma" class="docs-h2"><a href="#figma">Описание из Figma</a></h2>
                         <?php foreach ($figmaDocs as $set): ?>
                             <section class="docs-figma">
                                 <h3 class="docs-figma__title"><code class="docs-inline"><?= $h($set['set']) ?></code></h3>
@@ -484,7 +490,7 @@ $componentLink = static function (array $item, string $context) use ($navLink, $
                         <?php endforeach; ?>
                     <?php endif; ?>
 
-                    <h2 id="variants" class="docs-h2" data-docs-section><a href="#variants">Все варианты</a></h2>
+                    <h2 id="variants" class="docs-h2"><a href="#variants">Все варианты</a></h2>
                     <p class="docs-p">demo.tpl: стили, размеры, состояния в светлой и тёмной темах
                         (<?= $component['demoSource'] === LayoutShowcase::SOURCE_SITE ? 'демо сайта' : 'демо: ' . $h($packageTitle($component['package'])) ?>).</p>
                     <div class="docs-preview">
@@ -493,7 +499,7 @@ $componentLink = static function (array $item, string $context) use ($navLink, $
                     </div>
 
                     <?php if ($component['overrides']): ?>
-                        <h2 id="override" class="docs-h2" data-docs-section><a href="#override">Переопределение</a></h2>
+                        <h2 id="override" class="docs-h2"><a href="#override">Переопределение</a></h2>
                         <p class="docs-p">Компонент есть и в ядре, и в сайте: сайт заменяет файлы ядра с тем же именем.
                             Демо без своего файла в сайте берётся из ядра и рисует класс ядра.</p>
                         <table class="docs-table">
@@ -519,16 +525,4 @@ $componentLink = static function (array $item, string $context) use ($navLink, $
             <?php endif; ?>
         </main>
     </div>
-
-    <aside class="docs-toc" aria-label="На странице">
-        <?php if ($toc): ?>
-            <div class="docs-toc__title">На странице</div>
-            <ul class="docs-toc__list">
-                <?php foreach ($toc as $id => $title): ?>
-                    <li><a class="docs-toc__link" :class="{'docs-toc__link_active': active === '<?= $id ?>'}"
-                           href="#<?= $id ?>"><?= $h($title) ?></a></li>
-                <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-    </aside>
 </div>

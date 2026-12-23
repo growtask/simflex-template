@@ -1,6 +1,5 @@
 /* Витрина UI-компонентов (Extensions/Content/tpl/ui.tpl): поведение страницы на Alpine.js. Подключается до alpine.min.js.
- * Страницу целиком рисует PHP; здесь только меню (группы и поиск), тема страницы, вкладки тем и подсветка раздела
- * в «На странице». */
+ * Страницу целиком рисует PHP; здесь только меню (разделы, группы и поиск), тема страницы и вкладки тем. */
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('uiShowcase', () => ({
         // тема страницы (светлая или тёмная), хранится в браузере
@@ -8,7 +7,6 @@ document.addEventListener('alpine:init', () => {
         // что показывать в вариантах: both, light, dark
         mode: 'both',
         query: '',
-        active: '',
         // меню на телефоне раскрыто
         isMenuOpen: false,
         isNothingFound: false,
@@ -22,7 +20,6 @@ document.addEventListener('alpine:init', () => {
                 // хранилище недоступно - остаются значения по умолчанию
             }
             this.initNav();
-            this.observeSections();
         },
 
         setTheme(theme) {
@@ -43,31 +40,23 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        // группы меню — <details>; раскрытые хранятся в браузере, группа текущей страницы раскрыта всегда
+        // разделы и группы меню — <details>: открыт один раздел и в нём одна группа, поэтому меню остаётся коротким
         initNav() {
             const nav = this.$refs.nav;
-            const opened = this.read(localStorage, 'sfShowcaseNavOpen', []);
-            nav.querySelectorAll('[data-nav-group]').forEach((group) => {
-                group.open = group.hasAttribute('data-nav-current') || opened.includes(group.dataset.navGroup);
-                group.addEventListener('toggle', () => this.saveOpened());
+            nav.querySelectorAll('summary').forEach((summary) => {
+                summary.addEventListener('click', () => this.closeSiblings(summary));
             });
 
             // меню остаётся на том же месте после перехода, текущий пункт всегда виден
-            const side = nav.closest('.docs-side');
-            side.scrollTop = this.read(sessionStorage, 'sfShowcaseNavScroll', 0);
-            window.addEventListener('pagehide', () => sessionStorage.setItem('sfShowcaseNavScroll', side.scrollTop));
-            requestAnimationFrame(() => {
-                const link = nav.querySelector('.docs-nav__link_active');
-                if (!link) {
-                    return;
-                }
-                const box = link.getBoundingClientRect();
-                const area = side.getBoundingClientRect();
-                const top = area.top + side.querySelector('.docs-tools').offsetHeight;
-                if (box.top < top || box.bottom > area.bottom) {
-                    side.scrollTop += box.top - area.top - side.clientHeight / 2;
+            nav.scrollTop = this.read(sessionStorage, 'sfShowcaseNavScroll', 0);
+            window.addEventListener('pagehide', () => {
+                try {
+                    sessionStorage.setItem('sfShowcaseNavScroll', nav.scrollTop);
+                } catch (e) {
+                    // не критично
                 }
             });
+            requestAnimationFrame(() => this.showCurrent());
 
             this.$watch('query', () => this.filterNav());
             document.addEventListener('keydown', (event) => {
@@ -86,19 +75,43 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        saveOpened() {
-            // раскрытое поиском не запоминается
-            if (this.query.trim() !== '') {
-                return;
+        // меню на телефоне: до раскрытия оно скрыто, поэтому прокрутка к текущему пункту - после показа
+        toggleMenu() {
+            this.isMenuOpen = !this.isMenuOpen;
+            if (this.isMenuOpen) {
+                this.$nextTick(() => this.showCurrent());
             }
-            const opened = [...this.$refs.nav.querySelectorAll('[data-nav-group][open]')].map((group) => group.dataset.navGroup);
-            this.store('sfShowcaseNavOpen', JSON.stringify(opened));
         },
 
-        closeAll() {
-            this.query = '';
-            this.$refs.nav.querySelectorAll('[data-nav-group]').forEach((group) => { group.open = false; });
-            this.store('sfShowcaseNavOpen', '[]');
+        // прокручивает меню к текущему пункту, если он не виден (сверху его закрывает прилипший заголовок раздела)
+        showCurrent() {
+            const nav = this.$refs.nav;
+            const link = nav.querySelector('.docs-nav__link_active');
+            if (!link) {
+                return;
+            }
+            const box = link.getBoundingClientRect();
+            const area = nav.getBoundingClientRect();
+            const top = area.top + link.closest('[data-nav-section]').querySelector('summary').offsetHeight;
+            if (box.top < top || box.bottom > area.bottom) {
+                nav.scrollTop += box.top - area.top - nav.clientHeight / 2;
+            }
+        },
+
+        // закрывает соседей открываемого раздела или группы; нажатый заголовок остаётся под курсором
+        closeSiblings(summary) {
+            const details = summary.parentElement;
+            if (details.open || this.query.trim() !== '') {
+                return;
+            }
+            const nav = this.$refs.nav;
+            const isSection = details.hasAttribute('data-nav-section');
+            const siblings = isSection
+                ? nav.querySelectorAll('[data-nav-section][open]')
+                : details.closest('[data-nav-section]').querySelectorAll('[data-nav-group][open]');
+            const before = summary.getBoundingClientRect().top;
+            siblings.forEach((sibling) => { sibling.open = false; });
+            nav.scrollTop += summary.getBoundingClientRect().top - before;
         },
 
         // поиск по названию компонента, группы и раздела: все слова запроса должны найтись
@@ -108,19 +121,17 @@ document.addEventListener('alpine:init', () => {
             nav.querySelectorAll('[data-nav-item]').forEach((item) => {
                 item.hidden = !words.every((word) => item.dataset.navItem.includes(word));
             });
-            const opened = this.read(localStorage, 'sfShowcaseNavOpen', []);
-            nav.querySelectorAll('[data-nav-group]').forEach((group) => {
-                const isFound = !!group.querySelector('[data-nav-item]:not([hidden])');
-                group.parentElement.hidden = !isFound;
-                group.open = words.length
-                    ? isFound
-                    : group.hasAttribute('data-nav-current') || opened.includes(group.dataset.navGroup);
-            });
-            nav.querySelectorAll('[data-nav-section]').forEach((section) => {
-                section.hidden = !section.querySelector('[data-nav-item]:not([hidden])');
+            nav.querySelectorAll('[data-nav-group], [data-nav-section]').forEach((details) => {
+                const isFound = !!details.querySelector('[data-nav-item]:not([hidden])');
+                const box = details.hasAttribute('data-nav-group') ? details.parentElement : details;
+                box.hidden = !isFound;
+                details.open = words.length ? isFound : details.hasAttribute('data-nav-current');
             });
             this.isNothingFound = !nav.querySelector('[data-nav-section]:not([hidden])');
             this.markFound(words.length ? 0 : -1);
+            if (!words.length) {
+                this.showCurrent();
+            }
         },
 
         foundLinks() {
@@ -145,22 +156,6 @@ document.addEventListener('alpine:init', () => {
             if (link) {
                 window.location.href = link.href;
             }
-        },
-
-        observeSections() {
-            const sections = document.querySelectorAll('[data-docs-section]');
-            if (!sections.length || !('IntersectionObserver' in window)) {
-                return;
-            }
-            this.active = sections[0].id;
-            const observer = new IntersectionObserver((entries) => {
-                for (const entry of entries) {
-                    if (entry.isIntersecting) {
-                        this.active = entry.target.id;
-                    }
-                }
-            }, {rootMargin: '0px 0px -70% 0px'});
-            sections.forEach((section) => observer.observe(section));
         },
     }));
 });
