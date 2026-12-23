@@ -39,7 +39,7 @@ class ServicesBehaviorCest
 
     public function cardFocusRingFromKeyboard(AcceptanceTester $I): void
     {
-        $this->open($I, 'Services/Card/CardMain');
+        $this->open($I, 'Services/ServicesCards/ServicesCardsMain');
         // клик по подписи над первой карточкой, затем Tab: фокус на ссылке карточки, кольцо — у всей карточки
         $before = '.ui-showcase__subtitle:has(+ .ui-showcase__row .service-card)';
         $I->executeJS('document.querySelector(arguments[0]).scrollIntoView({block: "center", behavior: "instant"})', [$before]);
@@ -56,7 +56,7 @@ class ServicesBehaviorCest
 
     public function tariffPeriodSwitchesAllPrices(AcceptanceTester $I): void
     {
-        $this->open($I, 'Services/Tariff/TariffList');
+        $this->open($I, 'Services/ServicesTariff/ServicesTariffList');
         $list = '[data-sf-tariff-list].tariff-list_period_month';
         $I->executeJS('document.querySelector(arguments[0]).scrollIntoView({block: "center", behavior: "instant"})', [$list]);
         $I->click($list . ' .selector-item[data-value="year"]');
@@ -71,7 +71,7 @@ class ServicesBehaviorCest
 
     public function tariffTablePlanOnPhone(AcceptanceTester $I): void
     {
-        $this->open($I, 'Services/Tariff/TariffTable');
+        $this->open($I, 'Services/ServicesTariff/ServicesTariffTable');
         // первая таблица вида телефона (тариф «All» — первый)
         $I->executeJS('const t = document.querySelector(".tariff-table_view_mobile"); t.setAttribute("data-test-table", ""); t.scrollIntoView({block: "center", behavior: "instant"})');
         $table = '[data-test-table]';
@@ -83,7 +83,7 @@ class ServicesBehaviorCest
 
     public function galleryThumbsAndSteps(AcceptanceTester $I): void
     {
-        $this->open($I, 'Services/Hero/HeroGallery');
+        $this->open($I, 'Services/ServicesHero/ServicesHeroGallery');
         $gallery = '[data-sf-hero-gallery]:not(.hero-gallery_view_mobile)';
         $I->waitForJS('return !!document.querySelector(\'' . $gallery . '\').sfGallery', 10);
         $I->executeJS('document.querySelector(arguments[0]).scrollIntoView({block: "center", behavior: "instant"})', [$gallery]);
@@ -91,7 +91,7 @@ class ServicesBehaviorCest
         $I->waitForJS('return document.querySelector(\'' . $gallery . '\').sfGallery.activeIndex === 2', 5);
         $I->seeElement($gallery . ' [data-sf-hero-gallery-thumb="2"][aria-pressed="true"]');
 
-        $this->open($I, 'Services/Step/StepMain');
+        $this->open($I, 'Services/ServicesSteps/ServicesStepsMain');
         $I->waitForJS('return !!document.querySelector(".steps_style_scroll [data-sf-slider]").sfSlider', 10);
         $I->dontSeeLogProblems();
     }

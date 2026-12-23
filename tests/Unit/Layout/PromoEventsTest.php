@@ -3,8 +3,8 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Promo\Events\EventFeed\EventFeedState;
-use Simflex\Core\Layout\Components\Promo\Events\EventFeed\Layout as EventFeed;
+use Simflex\Core\Layout\Components\Promo\PromoEvents\PromoEventsFeed\PromoEventsFeedState;
+use Simflex\Core\Layout\Components\Promo\PromoEvents\PromoEventsFeed\Layout as PromoEventsFeed;
 use Simflex\Core\System\Container;
 
 /**
@@ -27,7 +27,7 @@ class PromoEventsTest extends Unit
 
     public function testFeedDefault(): void
     {
-        $html = EventFeed::drawEventFeed(content: '<ul>list</ul>');
+        $html = PromoEventsFeed::drawPromoEventsFeed(content: '<ul>list</ul>');
         $this->assertStringContainsString('event-feed-state_default', $html);
         $this->assertStringContainsString('role="region"', $html);
         $this->assertStringContainsString('aria-live="polite"', $html);
@@ -39,7 +39,7 @@ class PromoEventsTest extends Unit
 
     public function testFeedError(): void
     {
-        $html = EventFeed::drawEventFeed(content: 'x', errorTitle: 'Сбой<', state: EventFeedState::Error);
+        $html = PromoEventsFeed::drawPromoEventsFeed(content: 'x', errorTitle: 'Сбой<', state: PromoEventsFeedState::Error);
         $this->assertStringContainsString('event-feed-state_error', $html);
         $this->assertStringContainsString('Сбой&lt;', $html);
         $this->assertMatchesRegularExpression('~data-event-feed-content[^>]*hidden~', $html);

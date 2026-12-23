@@ -3,14 +3,14 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Info\Docs\InfoMeta\InfoMetaState;
-use Simflex\Core\Layout\Components\Info\Docs\InfoMeta\Layout as Meta;
-use Simflex\Core\Layout\Components\Info\Docs\InfoRequisites\Layout as Requisites;
-use Simflex\Core\Layout\Components\Info\Docs\InfoUpdate\Layout as Update;
+use Simflex\Core\Layout\Components\Info\InfoDocs\InfoDocsMeta\InfoDocsMetaState;
+use Simflex\Core\Layout\Components\Info\InfoDocs\InfoDocsMeta\Layout as Meta;
+use Simflex\Core\Layout\Components\Info\InfoDocs\InfoDocsRequisites\Layout as Requisites;
+use Simflex\Core\Layout\Components\Info\InfoDocs\InfoDocsUpdate\Layout as Update;
 use Simflex\Core\System\Container;
 
 /**
- * Отрисовка частей документа Info/Docs: InfoMeta, InfoUpdate, InfoRequisites
+ * Отрисовка частей документа Info/Docs: InfoDocsMeta, InfoDocsUpdate, InfoDocsRequisites
  */
 class InfoDocumentTest extends Unit
 {
@@ -30,7 +30,7 @@ class InfoDocumentTest extends Unit
 
     public function testMetaCurrent(): void
     {
-        $html = Meta::drawInfoMeta(version: '1.9', updated: '<b>', pdfLink: '/a.pdf', progressTarget: '#doc');
+        $html = Meta::drawInfoDocsMeta(version: '1.9', updated: '<b>', pdfLink: '/a.pdf', progressTarget: '#doc');
 
         $this->assertSame(2, substr_count($html, 'info-meta__fact"'));
         $this->assertStringContainsString('&lt;b&gt;', $html);
@@ -43,7 +43,7 @@ class InfoDocumentTest extends Unit
 
     public function testMetaArchiveWithoutActions(): void
     {
-        $html = Meta::drawInfoMeta(print: false, state: InfoMetaState::Archive, currentLink: '/now', progress: false);
+        $html = Meta::drawInfoDocsMeta(print: false, state: InfoDocsMetaState::Archive, currentLink: '/now', progress: false);
 
         $this->assertStringContainsString('notice_style_alert', $html);
         $this->assertStringContainsString('href="/now"', $html);
@@ -54,27 +54,27 @@ class InfoDocumentTest extends Unit
 
     public function testUpdate(): void
     {
-        $html = Update::drawInfoUpdate(title: 'Новая версия', changesLink: '/changes', acceptText: '<i>');
+        $html = Update::drawInfoDocsUpdate(title: 'Новая версия', changesLink: '/changes', acceptText: '<i>');
 
         $this->assertStringContainsString('info-update', $html);
         $this->assertStringContainsString('href="/changes"', $html);
         $this->assertStringContainsString('data-info-update-accept', $html);
         $this->assertStringContainsString('&lt;i&gt;', $html);
         $this->assertStringContainsString('aria-label="Закрыть"', $html);
-        $this->assertStringNotContainsString('info-update__changes', Update::drawInfoUpdate('Новая версия'));
-        $this->assertSame('', Update::drawInfoUpdate(' '));
+        $this->assertStringNotContainsString('info-update__changes', Update::drawInfoDocsUpdate('Новая версия'));
+        $this->assertSame('', Update::drawInfoDocsUpdate(' '));
     }
 
     public function testRequisites(): void
     {
         $rows = [['label' => 'ИНН', 'value' => ' 77"1 '], ['label' => 'КПП', 'value' => '2'], ['label' => 'Пусто']];
-        $html = Requisites::drawInfoRequisites($rows);
+        $html = Requisites::drawInfoDocsRequisites($rows);
 
         $this->assertSame(2, substr_count($html, 'info-requisites__row'));
         $this->assertSame(1, substr_count($html, 'class="separator'));
         $this->assertStringContainsString('data-info-copy="77&quot;1"', $html);
         $this->assertStringContainsString('aria-label="Скопировать: ИНН"', $html);
-        $this->assertStringNotContainsString('data-info-copy', Requisites::drawInfoRequisites($rows, copy: false));
-        $this->assertSame('', Requisites::drawInfoRequisites([]));
+        $this->assertStringNotContainsString('data-info-copy', Requisites::drawInfoDocsRequisites($rows, copy: false));
+        $this->assertSame('', Requisites::drawInfoDocsRequisites([]));
     }
 }

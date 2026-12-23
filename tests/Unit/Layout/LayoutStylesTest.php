@@ -22,10 +22,10 @@ class LayoutStylesTest extends Unit
 
     /** Наведение без своего фокуса: переопределяют цвета вложенной кнопки ButtonMain, кольцо — у неё */
     private const FOCUS_EXCEPTIONS = [
-        'Common/Footer',
-        'Promo/Header/HeaderStatic',
-        'Promo/Header/HeaderTimer',
-        'Common/Uploader',
+        'Common/CommonFooter',
+        'Promo/PromoHeader/PromoHeaderStatic',
+        'Promo/PromoHeader/PromoHeaderTimer',
+        'Common/CommonUploader',
     ];
 
     /**

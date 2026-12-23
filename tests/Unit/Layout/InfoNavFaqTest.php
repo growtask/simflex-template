@@ -3,14 +3,14 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Info\Faq\InfoFaq\InfoFaqTheme;
-use Simflex\Core\Layout\Components\Info\Faq\InfoFaq\Layout as InfoFaq;
-use Simflex\Core\Layout\Components\Info\Nav\InfoNav\InfoNavTheme;
-use Simflex\Core\Layout\Components\Info\Nav\InfoNav\Layout as InfoNav;
+use Simflex\Core\Layout\Components\Info\InfoFaq\InfoFaqMain\InfoFaqMainTheme;
+use Simflex\Core\Layout\Components\Info\InfoFaq\InfoFaqMain\Layout as InfoFaqMain;
+use Simflex\Core\Layout\Components\Info\InfoNav\InfoNavList\InfoNavListTheme;
+use Simflex\Core\Layout\Components\Info\InfoNav\InfoNavList\Layout as InfoNavList;
 use Simflex\Core\System\Container;
 
 /**
- * Отрисовка Info/Nav/InfoNav и Info/Faq/InfoFaq: разметка, темы, доступность
+ * Отрисовка Info/InfoNav/InfoNavList и Info/InfoFaq/InfoFaqMain: разметка, темы, доступность
  */
 class InfoNavFaqTest extends Unit
 {
@@ -30,10 +30,10 @@ class InfoNavFaqTest extends Unit
 
     public function testNavGroupsCurrentPageAndLine(): void
     {
-        $html = InfoNav::drawInfoNav(
+        $html = InfoNavList::drawInfoNavList(
             pages: [['text' => 'FAQ <b>', 'href' => '/faq', 'active' => true], ['text' => '', 'href' => '/skip']],
             links: [['text' => 'Оферта', 'href' => '/offer']],
-            theme: InfoNavTheme::Dark
+            theme: InfoNavListTheme::Dark
         );
 
         $this->assertStringContainsString('aria-label="Информационные страницы"', $html);
@@ -48,10 +48,10 @@ class InfoNavFaqTest extends Unit
 
     public function testNavWithOneGroupAndEmpty(): void
     {
-        $html = InfoNav::drawInfoNav(links: [['text' => 'Оферта', 'href' => '/offer']]);
+        $html = InfoNavList::drawInfoNavList(links: [['text' => 'Оферта', 'href' => '/offer']]);
 
         $this->assertStringNotContainsString('info-nav__line', $html);
-        $this->assertSame('', InfoNav::drawInfoNav());
+        $this->assertSame('', InfoNavList::drawInfoNavList());
     }
 
     public function testFaqColumnsAndAccordions(): void
@@ -60,9 +60,9 @@ class InfoNavFaqTest extends Unit
         foreach (['Первый <i>', 'Второй', 'Третий'] as $title) {
             $items[] = ['title' => $title, 'text' => '<p>Ответ</p>'];
         }
-        $html = InfoFaq::drawInfoFaq(
+        $html = InfoFaqMain::drawInfoFaqMain(
             groups: [['title' => 'Заказ', 'items' => $items], ['items' => [$items[1]]], ['title' => 'Пусто']],
-            theme: InfoFaqTheme::Dark
+            theme: InfoFaqMainTheme::Dark
         );
 
         $this->assertStringContainsString('<h2 class="info-faq__title">Заказ</h2>', $html);
@@ -78,6 +78,6 @@ class InfoNavFaqTest extends Unit
 
     public function testFaqEmpty(): void
     {
-        $this->assertSame('', InfoFaq::drawInfoFaq(groups: [['title' => 'Пусто', 'items' => []]]));
+        $this->assertSame('', InfoFaqMain::drawInfoFaqMain(groups: [['title' => 'Пусто', 'items' => []]]));
     }
 }

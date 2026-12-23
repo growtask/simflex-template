@@ -1,10 +1,10 @@
 <?php
 
-use Simflex\Core\Layout\Components\Common\Footer\Layout as Footer;
+use Simflex\Core\Layout\Components\Common\CommonFooter\Layout as CommonFooter;
 use Simflex\Core\Layout\Components\Base\Form\FormCallback\FormCallbackLayout;
 use Simflex\Core\Layout\Components\Base\Form\FormCallback\Layout as Callback;
-use Simflex\Core\Layout\Components\Common\Header\Layout as Header;
-use Simflex\Core\Layout\Components\Promo\Header\HeaderStatic\Layout as HeaderStatic;
+use Simflex\Core\Layout\Components\Common\CommonHeader\Layout as CommonHeader;
+use Simflex\Core\Layout\Components\Promo\PromoHeader\PromoHeaderStatic\Layout as PromoHeaderStatic;
 use Simflex\Core\Layout\Components\Base\Modal\ModalMain\Layout as Modal;
 use Simflex\Core\Layout\Components\Base\Modal\ModalMain\ModalMainSize;
 use Simflex\Core\System\Container;
@@ -18,19 +18,19 @@ $headerHtml = $footerHtml = $modalHtml = '';
 
 // Компоненты рисуются до вывода <head>: стили и скрипты компонентов собираются в $page->getMeta()
 if (!$bare) {
-    $headerHtml = Header::drawHeader(
-        banner: HeaderStatic::drawHeaderStatic(
+    $headerHtml = CommonHeader::drawCommonHeader(
+        banner: PromoHeaderStatic::drawPromoHeaderStatic(
             text: (string)Settings::get('header_banner_text'),
             buttonText: (string)Settings::get('header_banner_button'),
             buttonLink: (string)Settings::get('header_banner_link'),
         ),
-        items: Header::getMenuItems(),
+        items: CommonHeader::getMenuItems(),
         logoName: (string)Settings::get('site_name'),
         phone: (string)Settings::get('phone'),
         email: (string)Settings::get('email'),
         socials: $socials,
     );
-    $footerHtml = Footer::drawFooter();
+    $footerHtml = CommonFooter::drawCommonFooter();
     $modalHtml = Modal::drawModalMain(
         id: 'callback',
         title: 'Связаться с нами',

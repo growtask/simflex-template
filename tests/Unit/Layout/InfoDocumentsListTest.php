@@ -3,15 +3,15 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Info\Docs\InfoStatus\InfoStatusStyle;
-use Simflex\Core\Layout\Components\Info\Docs\InfoStatus\InfoStatusTheme;
-use Simflex\Core\Layout\Components\Info\Docs\InfoStatus\Layout as InfoStatus;
-use Simflex\Core\Layout\Components\Info\Legal\InfoLegalCard\InfoLegalCardTheme;
-use Simflex\Core\Layout\Components\Info\Legal\InfoLegalCard\Layout as InfoLegalCard;
+use Simflex\Core\Layout\Components\Info\InfoDocs\InfoDocsStatus\InfoDocsStatusStyle;
+use Simflex\Core\Layout\Components\Info\InfoDocs\InfoDocsStatus\InfoDocsStatusTheme;
+use Simflex\Core\Layout\Components\Info\InfoDocs\InfoDocsStatus\Layout as InfoDocsStatus;
+use Simflex\Core\Layout\Components\Info\InfoLegal\InfoLegalCard\InfoLegalCardTheme;
+use Simflex\Core\Layout\Components\Info\InfoLegal\InfoLegalCard\Layout as InfoLegalCard;
 use Simflex\Core\System\Container;
 
 /**
- * Отрисовка Info/Legal/InfoLegalCard и Info/Docs/InfoStatus: разметка, темы, доступность
+ * Отрисовка Info/InfoLegal/InfoLegalCard и Info/InfoDocs/InfoDocsStatus: разметка, темы, доступность
  */
 class InfoDocumentsListTest extends Unit
 {
@@ -63,7 +63,7 @@ class InfoDocumentsListTest extends Unit
 
     public function testStatusEmpty(): void
     {
-        $html = InfoStatus::drawInfoStatus(theme: InfoStatusTheme::Dark);
+        $html = InfoDocsStatus::drawInfoDocsStatus(theme: InfoDocsStatusTheme::Dark);
 
         $this->assertStringContainsString('info-status', $html);
         $this->assertStringContainsString('states-empty', $html);
@@ -75,7 +75,7 @@ class InfoDocumentsListTest extends Unit
 
     public function testStatusErrorHasOneRetryButton(): void
     {
-        $html = InfoStatus::drawInfoStatus(style: InfoStatusStyle::Error);
+        $html = InfoDocsStatus::drawInfoDocsStatus(style: InfoDocsStatusStyle::Error);
 
         $this->assertStringContainsString('states-error', $html);
         $this->assertStringContainsString('role="alert"', $html);

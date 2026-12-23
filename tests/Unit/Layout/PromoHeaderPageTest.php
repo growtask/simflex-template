@@ -3,15 +3,15 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Promo\Header\HeaderLink\Layout as HeaderLink;
-use Simflex\Core\Layout\Components\Promo\Header\HeaderModal\Layout as HeaderModal;
-use Simflex\Core\Layout\Components\Promo\Header\HeaderStatic\HeaderStaticTheme;
-use Simflex\Core\Layout\Components\Promo\Header\HeaderStatic\Layout as HeaderStatic;
-use Simflex\Core\Layout\Components\Promo\Header\HeaderTicker\Layout as HeaderTicker;
-use Simflex\Core\Layout\Components\Promo\Header\HeaderTimer\Layout as HeaderTimer;
-use Simflex\Core\Layout\Components\Promo\Page\PageCategory\Layout as PageCategory;
-use Simflex\Core\Layout\Components\Promo\Page\PageMain\Layout as PageMain;
-use Simflex\Core\Layout\Components\Promo\Page\PageMain\PageMainTheme;
+use Simflex\Core\Layout\Components\Promo\PromoHeader\PromoHeaderLink\Layout as PromoHeaderLink;
+use Simflex\Core\Layout\Components\Promo\PromoHeader\PromoHeaderModal\Layout as PromoHeaderModal;
+use Simflex\Core\Layout\Components\Promo\PromoHeader\PromoHeaderStatic\PromoHeaderStaticTheme;
+use Simflex\Core\Layout\Components\Promo\PromoHeader\PromoHeaderStatic\Layout as PromoHeaderStatic;
+use Simflex\Core\Layout\Components\Promo\PromoHeader\PromoHeaderTicker\Layout as PromoHeaderTicker;
+use Simflex\Core\Layout\Components\Promo\PromoHeader\PromoHeaderTimer\Layout as PromoHeaderTimer;
+use Simflex\Core\Layout\Components\Promo\PromoPage\PromoPageCategory\Layout as PromoPageCategory;
+use Simflex\Core\Layout\Components\Promo\PromoPage\PromoPageMain\Layout as PromoPageMain;
+use Simflex\Core\Layout\Components\Promo\PromoPage\PromoPageMain\PromoPageMainTheme;
 use Simflex\Core\System\Container;
 
 /**
@@ -44,14 +44,14 @@ class PromoHeaderPageTest extends Unit
 
     public function testStaticEmptyWithoutText(): void
     {
-        $this->assertSame('', HeaderStatic::drawHeaderStatic(text: ' '));
+        $this->assertSame('', PromoHeaderStatic::drawPromoHeaderStatic(text: ' '));
     }
 
     public function testStaticMarkupKeyAndRemember(): void
     {
-        $html = HeaderStatic::drawHeaderStatic(text: 'Акция <b>', buttonText: 'Смотреть', buttonLink: '/sale', theme: HeaderStaticTheme::Dark);
+        $html = PromoHeaderStatic::drawPromoHeaderStatic(text: 'Акция <b>', buttonText: 'Смотреть', buttonLink: '/sale', theme: PromoHeaderStaticTheme::Dark);
 
-        $key = HeaderStatic::getKey('Акция <b>', 'Смотреть', '/sale');
+        $key = PromoHeaderStatic::getKey('Акция <b>', 'Смотреть', '/sale');
         $this->assertStringContainsString('header-static-theme_dark', $html);
         $this->assertStringContainsString('data-header-banner="' . $key . '"', $html);
         $this->assertStringContainsString('Акция &lt;b&gt;', $html);
@@ -60,7 +60,7 @@ class PromoHeaderPageTest extends Unit
         $this->assertStringContainsString('data-header-banner-close', $html);
         $this->assertStringContainsString('localStorage', $html);
 
-        $noMemory = HeaderStatic::drawHeaderStatic(text: 'Акция', remember: false);
+        $noMemory = PromoHeaderStatic::drawPromoHeaderStatic(text: 'Акция', remember: false);
         $this->assertStringContainsString('data-remember="0"', $noMemory);
         $this->assertStringNotContainsString('localStorage', $noMemory);
         $this->assertDoesNotMatchRegularExpression('/header-static__button(?!s)/', $noMemory);
@@ -68,8 +68,8 @@ class PromoHeaderPageTest extends Unit
 
     public function testTickerRepeatsAndHidesCopy(): void
     {
-        $this->assertSame('', HeaderTicker::drawHeaderTicker(items: ['', ' ']));
-        $html = HeaderTicker::drawHeaderTicker(items: ['Раз <i>', ['text' => 'Два', 'link' => '/two']], duration: 1);
+        $this->assertSame('', PromoHeaderTicker::drawPromoHeaderTicker(items: ['', ' ']));
+        $html = PromoHeaderTicker::drawPromoHeaderTicker(items: ['Раз <i>', ['text' => 'Два', 'link' => '/two']], duration: 1);
 
         $this->assertStringContainsString('Раз &lt;i&gt;', $html);
         $this->assertStringContainsString('href="/two"', $html);
@@ -82,10 +82,10 @@ class PromoHeaderPageTest extends Unit
     public function testTimerPartsAndExpiry(): void
     {
         $now = 1_800_000_000;
-        $this->assertSame('', HeaderTimer::drawHeaderTimer(endsAt: $now - 1, now: $now, text: 'Конец'));
-        $this->assertSame('', HeaderTimer::drawHeaderTimer(endsAt: 0, now: $now, text: 'Конец'));
+        $this->assertSame('', PromoHeaderTimer::drawPromoHeaderTimer(endsAt: $now - 1, now: $now, text: 'Конец'));
+        $this->assertSame('', PromoHeaderTimer::drawPromoHeaderTimer(endsAt: 0, now: $now, text: 'Конец'));
 
-        $html = HeaderTimer::drawHeaderTimer(
+        $html = PromoHeaderTimer::drawPromoHeaderTimer(
             endsAt: $now + 2 * 86400 + 14 * 3600 + 35 * 60 + 8,
             now: $now,
             text: 'Скидки закончатся через',
@@ -104,24 +104,24 @@ class PromoHeaderPageTest extends Unit
 
     public function testLinkTagAndEmpty(): void
     {
-        $this->assertSame('', HeaderLink::drawHeaderLink(text: ''));
-        $this->assertStringContainsString('<a ', HeaderLink::drawHeaderLink(text: 'Каталог', link: '/c'));
-        $this->assertStringContainsString('<span ', HeaderLink::drawHeaderLink(text: 'Каталог'));
+        $this->assertSame('', PromoHeaderLink::drawPromoHeaderLink(text: ''));
+        $this->assertStringContainsString('<a ', PromoHeaderLink::drawPromoHeaderLink(text: 'Каталог', link: '/c'));
+        $this->assertStringContainsString('<span ', PromoHeaderLink::drawPromoHeaderLink(text: 'Каталог'));
     }
 
     public function testModalParts(): void
     {
-        $this->assertSame('', HeaderModal::drawHeaderModal());
-        $html = HeaderModal::drawHeaderModal(title: 'Скидки!', text: 'Не упустите!', buttonText: 'В каталог', buttonLink: '/c');
+        $this->assertSame('', PromoHeaderModal::drawPromoHeaderModal());
+        $html = PromoHeaderModal::drawPromoHeaderModal(title: 'Скидки!', text: 'Не упустите!', buttonText: 'В каталог', buttonLink: '/c');
         $this->assertStringContainsString('header-modal__title', $html);
         $this->assertStringContainsString('header-modal__button', $html);
-        $this->assertStringNotContainsString('header-modal__button', HeaderModal::drawHeaderModal(title: 'Скидки!', buttonText: 'Нет ссылки'));
+        $this->assertStringNotContainsString('header-modal__button', PromoHeaderModal::drawPromoHeaderModal(title: 'Скидки!', buttonText: 'Нет ссылки'));
     }
 
     public function testPageMainSingleSlideHasNoControls(): void
     {
-        $this->assertSame('', PageMain::drawPageMain(slides: [['text' => 'без заголовка']]));
-        $html = PageMain::drawPageMain(slides: $this->slides(1), label: 'Главный баннер');
+        $this->assertSame('', PromoPageMain::drawPromoPageMain(slides: [['text' => 'без заголовка']]));
+        $html = PromoPageMain::drawPromoPageMain(slides: $this->slides(1), label: 'Главный баннер');
 
         $this->assertStringContainsString('aria-roledescription="carousel"', $html);
         $this->assertStringNotContainsString('data-page-main', $html);
@@ -133,7 +133,7 @@ class PromoHeaderPageTest extends Unit
 
     public function testPageMainSlidesArrowsAndSteps(): void
     {
-        $html = PageMain::drawPageMain(slides: $this->slides(3), autoplay: false, interval: 4000, headingLevel: 2, theme: PageMainTheme::Dark);
+        $html = PromoPageMain::drawPromoPageMain(slides: $this->slides(3), autoplay: false, interval: 4000, headingLevel: 2, theme: PromoPageMainTheme::Dark);
 
         $this->assertStringContainsString('page-main-theme_dark', $html);
         $this->assertStringContainsString('data-autoplay="0"', $html);
@@ -147,7 +147,7 @@ class PromoHeaderPageTest extends Unit
         $this->assertStringContainsString('Слайд 1 &lt;b&gt;', $html);
         $this->assertStringContainsString('<h2 class="page-main__title">', $html);
 
-        $bare = PageMain::drawPageMain(slides: $this->slides(2), arrows: false, steps: false);
+        $bare = PromoPageMain::drawPromoPageMain(slides: $this->slides(2), arrows: false, steps: false);
         $this->assertStringNotContainsString('page-main__arrows', $bare);
         $this->assertStringNotContainsString('step-indicator', $bare);
     }
@@ -155,7 +155,7 @@ class PromoHeaderPageTest extends Unit
     public function testPageCategoryMovesButtonLeft(): void
     {
         $slides = [['title' => 'Кухни', 'buttonText' => 'Смотреть', 'buttonLink' => '/k'], ['title' => 'Шкафы']];
-        $html = PageCategory::drawPageCategory(slides: $slides);
+        $html = PromoPageCategory::drawPromoPageCategory(slides: $slides);
 
         $this->assertStringContainsString('page-category', $html);
         $this->assertStringNotContainsString('page-main__button', $html);

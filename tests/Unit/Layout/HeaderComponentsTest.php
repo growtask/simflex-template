@@ -3,12 +3,12 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Common\Header\Layout as Header;
-use Simflex\Core\Layout\Components\Common\MobileMenu\Layout as MobileMenu;
+use Simflex\Core\Layout\Components\Common\CommonHeader\Layout as CommonHeader;
+use Simflex\Core\Layout\Components\Common\CommonMobileMenu\Layout as CommonMobileMenu;
 use Simflex\Core\System\Container;
 
 /**
- * Отрисовка шапки: Header, MobileMenu, пункты меню из дерева таблицы menu
+ * Отрисовка шапки: Header, CommonMobileMenu, пункты меню из дерева таблицы menu
  */
 class HeaderComponentsTest extends Unit
 {
@@ -41,7 +41,7 @@ class HeaderComponentsTest extends Unit
 
     public function testNavUsesTabAndDropdownTab(): void
     {
-        $html = Header::drawNav($this->getItems(), 'p');
+        $html = CommonHeader::drawNav($this->getItems(), 'p');
 
         $this->assertStringContainsString('class="main-nav ', $html);
         $this->assertStringContainsString('dropdown-tab', $html);
@@ -49,12 +49,12 @@ class HeaderComponentsTest extends Unit
         $this->assertStringContainsString('aria-current="page"', $html);
         $this->assertStringContainsString('A &amp; B', $html);
         $this->assertStringContainsString('href="/faq"', $html);
-        $this->assertSame('', Header::drawNav([]));
+        $this->assertSame('', CommonHeader::drawNav([]));
     }
 
     public function testHeaderParts(): void
     {
-        $html = Header::drawHeader(
+        $html = CommonHeader::drawCommonHeader(
             banner: '<div class="my-banner"></div>',
             geo: '<div class="my-geo"></div>',
             items: $this->getItems(),
@@ -89,7 +89,7 @@ class HeaderComponentsTest extends Unit
 
     public function testHeaderWithoutButtonAndContacts(): void
     {
-        $html = Header::drawHeader(buttonText: '');
+        $html = CommonHeader::drawCommonHeader(buttonText: '');
         $this->assertStringNotContainsString('header__cta', $html);
         $this->assertStringNotContainsString('header__contacts', $html);
         $this->assertStringNotContainsString('main-nav', $html);
@@ -97,7 +97,7 @@ class HeaderComponentsTest extends Unit
 
     public function testMobileMenuDialogAndSubmenu(): void
     {
-        $html = MobileMenu::drawMobileMenu(items: $this->getItems(), phone: '123', geo: '<i class="g"></i>');
+        $html = CommonMobileMenu::drawCommonMobileMenu(items: $this->getItems(), phone: '123', geo: '<i class="g"></i>');
 
         $this->assertStringContainsString('role="dialog"', $html);
         $this->assertStringContainsString('aria-modal="true"', $html);
@@ -122,17 +122,17 @@ class HeaderComponentsTest extends Unit
             ],
         ];
 
-        $home = Header::getMenuItems($tree, 0, 1, '/');
+        $home = CommonHeader::getMenuItems($tree, 0, 1, '/');
         $this->assertCount(2, $home);
         $this->assertTrue($home[0]['active']);
         $this->assertFalse($home[1]['active']);
 
-        $faq = Header::getMenuItems($tree, 0, 1, '/info/faq');
+        $faq = CommonHeader::getMenuItems($tree, 0, 1, '/info/faq');
         $this->assertFalse($faq[0]['active']);
         $this->assertTrue($faq[1]['active']);
         $this->assertTrue($faq[1]['children'][0]['active']);
 
-        $flat = Header::getMenuItems($tree, 0, 0, '/');
+        $flat = CommonHeader::getMenuItems($tree, 0, 0, '/');
         $this->assertSame([], $flat[1]['children']);
     }
 }

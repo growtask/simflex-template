@@ -8,7 +8,7 @@
  * @var int $lvl
  */
 
-use Simflex\Core\Layout\Components\Common\Header\Layout as Header;
+use Simflex\Core\Layout\Components\Common\CommonHeader\Layout as CommonHeader;
 
 ?>
-<?= Header::drawNav(Header::getMenuItems($this->menu, $pid, (int)$this->params['max_level']), 'menu-' . $pid) ?>
+<?= CommonHeader::drawNav(CommonHeader::getMenuItems($this->menu, $pid, (int)$this->params['max_level']), 'menu-' . $pid) ?>

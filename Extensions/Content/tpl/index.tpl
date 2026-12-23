@@ -1,6 +1,6 @@
 <?php
 
-use Simflex\Core\Layout\Components\Promo\Page\PageMain\Layout as PageMain;
+use Simflex\Core\Layout\Components\Promo\PromoPage\PromoPageMain\Layout as PromoPageMain;
 use Simflex\Core\Layout\Components\Base\Item\ItemBenefit\Layout as Benefit;
 use Simflex\Core\Layout\Components\Base\Item\ItemBenefit\ItemBenefitSize;
 use Simflex\Core\Layout\Components\Base\Form\FormCallback\Layout as Callback;
@@ -18,7 +18,7 @@ $benefits = $content->getTable('benefits');
 $params = $content['params'];
 ?>
 <div class="fs">
-    <?= PageMain::drawPageMain($slides) ?>
+    <?= PromoPageMain::drawPromoPageMain($slides) ?>
 </div>
 
 <section class="features">

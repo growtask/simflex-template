@@ -4,7 +4,7 @@ namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
 use Simflex\Core\Http\Menu as SiteMenu;
-use Simflex\Core\Layout\Components\Common\Footer\Layout as Footer;
+use Simflex\Core\Layout\Components\Common\CommonFooter\Layout as CommonFooter;
 use Simflex\Core\System\Container;
 
 /**
@@ -31,7 +31,7 @@ class FooterTest extends Unit
 
     protected function draw(array $args = []): string
     {
-        return preg_replace('/\s+/', ' ', Footer::drawFooter(...$args + [
+        return preg_replace('/\s+/', ' ', CommonFooter::drawCommonFooter(...$args + [
             'columns' => [],
             'phone' => '',
             'email' => '',
@@ -113,7 +113,7 @@ class FooterTest extends Unit
             ],
         ]);
 
-        $columns = Footer::getMenuColumns('/faq/');
+        $columns = CommonFooter::getMenuColumns('/faq/');
 
         $this->assertCount(1, $columns);
         $this->assertSame('Информация', $columns[0]['title']);

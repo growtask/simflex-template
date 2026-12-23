@@ -3,14 +3,14 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Promo\Offers\OfferApp\Layout as OfferApp;
-use Simflex\Core\Layout\Components\Promo\Offers\OfferApp\OfferAppStyle;
-use Simflex\Core\Layout\Components\Promo\Offers\OfferCoupon\Layout as OfferCoupon;
-use Simflex\Core\Layout\Components\Promo\Offers\OfferCoupon\OfferCouponState;
-use Simflex\Core\Layout\Components\Promo\Offers\OfferFloat\Layout as OfferFloat;
-use Simflex\Core\Layout\Components\Promo\Offers\OfferPush\Layout as OfferPush;
-use Simflex\Core\Layout\Components\Promo\Offers\OfferPush\OfferPushState;
-use Simflex\Core\Layout\Components\Promo\Offers\OfferViewing\Layout as OfferViewing;
+use Simflex\Core\Layout\Components\Promo\PromoOffers\PromoOffersApp\Layout as PromoOffersApp;
+use Simflex\Core\Layout\Components\Promo\PromoOffers\PromoOffersApp\PromoOffersAppStyle;
+use Simflex\Core\Layout\Components\Promo\PromoOffers\PromoOffersCoupon\Layout as PromoOffersCoupon;
+use Simflex\Core\Layout\Components\Promo\PromoOffers\PromoOffersCoupon\PromoOffersCouponState;
+use Simflex\Core\Layout\Components\Promo\PromoOffers\PromoOffersFloat\Layout as PromoOffersFloat;
+use Simflex\Core\Layout\Components\Promo\PromoOffers\PromoOffersPush\Layout as PromoOffersPush;
+use Simflex\Core\Layout\Components\Promo\PromoOffers\PromoOffersPush\PromoOffersPushState;
+use Simflex\Core\Layout\Components\Promo\PromoOffers\PromoOffersViewing\Layout as PromoOffersViewing;
 use Simflex\Core\System\Container;
 
 /**
@@ -33,82 +33,82 @@ class PromoOffersTest extends Unit
 
     public function testCouponStates(): void
     {
-        $this->assertSame('', OfferCoupon::drawOfferCoupon(code: ' '));
+        $this->assertSame('', PromoOffersCoupon::drawPromoOffersCoupon(code: ' '));
 
-        $default = OfferCoupon::drawOfferCoupon(code: 'A<B', title: 'T');
+        $default = PromoOffersCoupon::drawPromoOffersCoupon(code: 'A<B', title: 'T');
         $this->assertStringContainsString('offer-coupon-state_default', $default);
         $this->assertStringContainsString('data-offer-coupon-copy="A&lt;B"', $default);
         $this->assertStringContainsString('aria-label="Скопировать код A&lt;B"', $default);
 
-        $copied = OfferCoupon::drawOfferCoupon(code: 'X1', state: OfferCouponState::Copied);
+        $copied = PromoOffersCoupon::drawPromoOffersCoupon(code: 'X1', state: PromoOffersCouponState::Copied);
         $this->assertStringContainsString('>Скопировано<', $copied);
 
-        $expired = OfferCoupon::drawOfferCoupon(code: 'X1', state: OfferCouponState::Expired);
+        $expired = PromoOffersCoupon::drawPromoOffersCoupon(code: 'X1', state: PromoOffersCouponState::Expired);
         $this->assertStringContainsString('offer-coupon-state_expired', $expired);
         $this->assertStringNotContainsString('data-offer-coupon-copy', $expired);
     }
 
     public function testViewingThresholdAndAgreement(): void
     {
-        $this->assertSame('', OfferViewing::drawOfferViewing(count: 1));
-        $this->assertSame('', OfferViewing::drawOfferViewing(count: 3, min: 5));
-        $this->assertStringContainsString('Сейчас смотрят 12 человек', OfferViewing::drawOfferViewing(count: 12));
-        $this->assertStringContainsString('Сейчас смотрит 21 человек', OfferViewing::drawOfferViewing(count: 21));
-        $this->assertStringContainsString('Сейчас смотрят 11 человек', OfferViewing::drawOfferViewing(count: 11));
-        $this->assertStringContainsString('Смотрят: 1 200', OfferViewing::drawOfferViewing(count: 1200, text: 'Смотрят: {count}'));
+        $this->assertSame('', PromoOffersViewing::drawPromoOffersViewing(count: 1));
+        $this->assertSame('', PromoOffersViewing::drawPromoOffersViewing(count: 3, min: 5));
+        $this->assertStringContainsString('Сейчас смотрят 12 человек', PromoOffersViewing::drawPromoOffersViewing(count: 12));
+        $this->assertStringContainsString('Сейчас смотрит 21 человек', PromoOffersViewing::drawPromoOffersViewing(count: 21));
+        $this->assertStringContainsString('Сейчас смотрят 11 человек', PromoOffersViewing::drawPromoOffersViewing(count: 11));
+        $this->assertStringContainsString('Смотрят: 1 200', PromoOffersViewing::drawPromoOffersViewing(count: 1200, text: 'Смотрят: {count}'));
     }
 
     public function testFloatButtons(): void
     {
-        $this->assertSame('', OfferFloat::drawOfferFloat(chat: false, call: false, top: false));
+        $this->assertSame('', PromoOffersFloat::drawPromoOffersFloat(chat: false, call: false, top: false));
         // Звонок без адреса не выводится
-        $this->assertSame('', OfferFloat::drawOfferFloat(chat: false, top: false));
+        $this->assertSame('', PromoOffersFloat::drawPromoOffersFloat(chat: false, top: false));
 
-        $all = OfferFloat::drawOfferFloat(chatLink: '/chat', callLink: 'tel:+7800');
+        $all = PromoOffersFloat::drawPromoOffersFloat(chatLink: '/chat', callLink: 'tel:+7800');
         $this->assertStringContainsString('href="/chat"', $all);
         $this->assertStringContainsString('href="tel:+7800"', $all);
         $this->assertStringContainsString('data-offer-float-top', $all);
         $this->assertStringContainsString('hidden', $all);
 
-        $button = OfferFloat::drawOfferFloat(call: false, top: false, chatAttributes: ['data-chat-open' => '']);
+        $button = PromoOffersFloat::drawPromoOffersFloat(call: false, top: false, chatAttributes: ['data-chat-open' => '']);
         $this->assertStringContainsString('<button', $button);
         $this->assertStringContainsString('data-chat-open', $button);
         $this->assertStringNotContainsString('offer-float__button_top', $button);
 
-        $inline = OfferFloat::drawOfferFloat(inline: true);
+        $inline = PromoOffersFloat::drawPromoOffersFloat(inline: true);
         $this->assertStringContainsString('offer-float_inline', $inline);
     }
 
     public function testPushStates(): void
     {
-        $default = OfferPush::drawOfferPush();
+        $default = PromoOffersPush::drawPromoOffersPush();
         $this->assertStringContainsString('offer-push-state_default', $default);
         $this->assertStringContainsString('Разрешить', $default);
         $this->assertStringContainsString('data-offer-push-allow', $default);
         $this->assertSame(3, substr_count($default, '<template data-offer-push-state='));
 
-        $blocked = OfferPush::drawOfferPush(state: OfferPushState::Blocked, helpLink: '/help', auto: false);
+        $blocked = PromoOffersPush::drawPromoOffersPush(state: PromoOffersPushState::Blocked, helpLink: '/help', auto: false);
         $this->assertStringContainsString('Уведомления заблокированы', $blocked);
         $this->assertStringContainsString('href="/help"', $blocked);
         $this->assertStringNotContainsString('<template', $blocked);
         $this->assertStringNotContainsString('data-offer-push-auto', $blocked);
 
-        $texts = OfferPush::drawOfferPush(state: OfferPushState::Allowed, texts: ['allowed' => ['title' => 'Готово <b>']], auto: false);
+        $texts = PromoOffersPush::drawPromoOffersPush(state: PromoOffersPushState::Allowed, texts: ['allowed' => ['title' => 'Готово <b>']], auto: false);
         $this->assertStringContainsString('Готово &lt;b&gt;', $texts);
         $this->assertStringContainsString('Типы можно поменять в настройках.', $texts);
     }
 
     public function testAppStyles(): void
     {
-        $this->assertSame('', OfferApp::drawOfferApp(title: ''));
+        $this->assertSame('', PromoOffersApp::drawPromoOffersApp(title: ''));
 
-        $bar = OfferApp::drawOfferApp(title: 'Simflex', sub: 'Бесплатно', installLink: '/store');
+        $bar = PromoOffersApp::drawPromoOffersApp(title: 'Simflex', sub: 'Бесплатно', installLink: '/store');
         $this->assertStringContainsString('offer-app-style_bar', $bar);
         $this->assertStringContainsString('href="/store"', $bar);
         $this->assertStringContainsString('data-remember', $bar);
         $this->assertStringNotContainsString('offer-app__qr', $bar);
 
-        $card = OfferApp::drawOfferApp(title: 'Simflex', style: OfferAppStyle::Card, remember: false);
+        $card = PromoOffersApp::drawPromoOffersApp(title: 'Simflex', style: PromoOffersAppStyle::Card, remember: false);
         $this->assertStringContainsString('offer-app-style_card', $card);
         $this->assertStringContainsString('offer-app__qr-text', $card);
         $this->assertStringNotContainsString('data-remember', $card);
