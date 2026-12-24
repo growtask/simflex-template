@@ -3,16 +3,16 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Base\Nav\NavBreadcrumbs\Layout as Breadcrumbs;
-use Simflex\Core\Layout\Components\Base\Nav\NavPagination\Layout as Pagination;
-use Simflex\Core\Layout\Components\Base\Nav\NavPagination\NavPaginationType;
-use Simflex\Core\Layout\Components\Parts\Placeholder\PlaceholderAvatar\PlaceholderAvatarStyle;
-use Simflex\Core\Layout\Components\Parts\Placeholder\PlaceholderAvatar\Layout as Placeholder;
+use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavBreadcrumbs\Layout as Breadcrumbs;
+use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavPagination\Layout as Pagination;
+use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavPagination\BaseNavPaginationType;
+use Simflex\Core\Layout\Components\Parts\PartsPlaceholders\PartsPlaceholdersAvatar\PartsPlaceholdersAvatarStyle;
+use Simflex\Core\Layout\Components\Parts\PartsPlaceholders\PartsPlaceholdersAvatar\Layout as Placeholder;
 use Simflex\Core\Layout\Components\UI\Button\ButtonIconSmall\ButtonIconSmallStyle;
 use Simflex\Core\Layout\Components\UI\Button\ButtonIconSmall\ButtonIconSmallTheme;
 use Simflex\Core\Layout\Components\UI\Button\ButtonIconSmall\Layout as ButtonIcon;
 use Simflex\Core\Layout\Components\UI\Dropdown\DropdownMain\Layout as Dropdown;
-use Simflex\Core\Layout\Components\Base\Modal\ModalMain\Layout as Modal;
+use Simflex\Core\Layout\Components\Base\BaseModal\BaseModalMain\Layout as Modal;
 use Simflex\Core\Layout\Components\UI\Badge\BadgeStyle;
 use Simflex\Core\Layout\Components\UI\Badge\Layout as Badge;
 use Simflex\Core\Layout\Components\UI\Button\ButtonMain\ButtonMainStyle;
@@ -170,7 +170,7 @@ class UiAdminComponentsTest extends Unit
 
     public function testBreadcrumbsCurrentPageIsNotLink(): void
     {
-        $html = Breadcrumbs::drawNavBreadcrumbs([
+        $html = Breadcrumbs::drawBaseNavBreadcrumbs([
             ['name' => 'Каталог', 'link' => '/admin/catalog'],
             ['name' => 'Товары', 'link' => '/admin/catalog/product'],
             ['name' => 'Категория', 'link' => '/admin/catalog/category'],
@@ -191,7 +191,7 @@ class UiAdminComponentsTest extends Unit
 
     public function testBreadcrumbsShortPathHasNoMore(): void
     {
-        $html = Breadcrumbs::drawNavBreadcrumbs([['name' => 'Раздел', 'link' => '/a'], ['name' => 'Запись']], homeLink: '');
+        $html = Breadcrumbs::drawBaseNavBreadcrumbs([['name' => 'Раздел', 'link' => '/a'], ['name' => 'Запись']], homeLink: '');
 
         $this->assertStringNotContainsString('breadcrumbs__home', $html);
         $this->assertStringNotContainsString('data-sf-breadcrumbs-more', $html);
@@ -209,7 +209,7 @@ class UiAdminComponentsTest extends Unit
 
     public function testPaginationMarkup(): void
     {
-        $html = Pagination::drawNavPagination(1, 20, '/admin/user?page={page}');
+        $html = Pagination::drawBaseNavPagination(1, 20, '/admin/user?page={page}');
 
         $this->assertStringContainsString('aria-label="Страницы"', $html);
         $this->assertMatchesRegularExpression('#href="/admin/user\?page=1"[^>]*aria-current="page"#', $html);
@@ -218,7 +218,7 @@ class UiAdminComponentsTest extends Unit
         $this->assertStringContainsString('aria-label="Предыдущая страница" aria-disabled="true"', $html);
         $this->assertStringContainsString('data-url-pattern="/admin/user?page={page}"', $html);
 
-        $compact = Pagination::drawNavPagination(50, 20, '?p={page}', type: NavPaginationType::Compact, search: false);
+        $compact = Pagination::drawBaseNavPagination(50, 20, '?p={page}', type: BaseNavPaginationType::Compact, search: false);
         $this->assertStringContainsString('20 / 20', $compact);
         $this->assertStringNotContainsString('data-sf-pagination-search', $compact);
     }
@@ -228,19 +228,19 @@ class UiAdminComponentsTest extends Unit
         $this->assertSame('ИП', Placeholder::getInitials('иван петров сидоров'));
         $this->assertSame('A', Placeholder::getInitials(' admin '));
 
-        $initials = Placeholder::drawPlaceholderAvatar('Иван Петров');
+        $initials = Placeholder::drawPartsPlaceholdersAvatar('Иван Петров');
         $this->assertStringContainsString('role="img" aria-label="Иван Петров"', $initials);
         $this->assertStringContainsString('>ИП<', $initials);
 
-        $silhouette = Placeholder::drawPlaceholderAvatar('', style: PlaceholderAvatarStyle::Initials);
+        $silhouette = Placeholder::drawPartsPlaceholdersAvatar('', style: PartsPlaceholdersAvatarStyle::Initials);
         $this->assertStringContainsString('avatar_style_silhouette', $silhouette);
         $this->assertStringContainsString('#icon-user', $silhouette);
 
-        $image = Placeholder::drawPlaceholderAvatar('Иван', image: '/uf/a.jpg');
+        $image = Placeholder::drawPartsPlaceholdersAvatar('Иван', image: '/uf/a.jpg');
         $this->assertStringContainsString('<img class="avatar', $image);
         $this->assertStringContainsString('alt="Иван"', $image);
 
-        $this->assertStringContainsString('aria-label="Нет изображения"', Placeholder::drawPlaceholderAvatarNoImage());
+        $this->assertStringContainsString('aria-label="Нет изображения"', Placeholder::drawPartsPlaceholdersAvatarNoImage());
     }
 
     public function testDropdownSelect(): void
@@ -364,8 +364,8 @@ class UiAdminComponentsTest extends Unit
 
     public function testModalAlertDialogAndButtonStates(): void
     {
-        $this->assertStringContainsString('role="alertdialog"', Modal::drawModalMain('confirm', 'Удалить?', alert: true));
-        $this->assertStringContainsString('role="dialog"', Modal::drawModalMain('info', 'Информация'));
+        $this->assertStringContainsString('role="alertdialog"', Modal::drawBaseModalMain('confirm', 'Удалить?', alert: true));
+        $this->assertStringContainsString('role="dialog"', Modal::drawBaseModalMain('info', 'Информация'));
         $this->assertStringContainsString('btn-state_success', Button::drawButtonMain(text: 'Готово', state: ButtonMainState::Success));
         $this->assertStringContainsString('btn-state_error', Button::drawButtonMain(text: 'Ошибка', state: ButtonMainState::Error));
     }

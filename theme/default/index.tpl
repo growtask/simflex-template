@@ -1,12 +1,12 @@
 <?php
 
 use Simflex\Core\Layout\Components\Common\CommonFooter\Layout as CommonFooter;
-use Simflex\Core\Layout\Components\Base\Form\FormCallback\FormCallbackLayout;
-use Simflex\Core\Layout\Components\Base\Form\FormCallback\Layout as Callback;
+use Simflex\Core\Layout\Components\Base\BaseForm\BaseFormCallback\BaseFormCallbackLayout;
+use Simflex\Core\Layout\Components\Base\BaseForm\BaseFormCallback\Layout as Callback;
 use Simflex\Core\Layout\Components\Common\CommonHeader\Layout as CommonHeader;
 use Simflex\Core\Layout\Components\Promo\PromoHeader\PromoHeaderStatic\Layout as PromoHeaderStatic;
-use Simflex\Core\Layout\Components\Base\Modal\ModalMain\Layout as Modal;
-use Simflex\Core\Layout\Components\Base\Modal\ModalMain\ModalMainSize;
+use Simflex\Core\Layout\Components\Base\BaseModal\BaseModalMain\Layout as Modal;
+use Simflex\Core\Layout\Components\Base\BaseModal\BaseModalMain\BaseModalMainSize;
 use Simflex\Core\System\Container;
 use Simflex\Core\System\Settings;
 
@@ -31,12 +31,12 @@ if (!$bare) {
         socials: $socials,
     );
     $footerHtml = CommonFooter::drawCommonFooter();
-    $modalHtml = Modal::drawModalMain(
+    $modalHtml = Modal::drawBaseModalMain(
         id: 'callback',
         title: 'Связаться с нами',
         text: 'Оставьте заявку, и мы свяжемся с вами в ближайшее время.',
-        content: Callback::drawFormCallback(layout: FormCallbackLayout::Stack),
-        size: ModalMainSize::Small,
+        content: Callback::drawBaseFormCallback(layout: BaseFormCallbackLayout::Stack),
+        size: BaseModalMainSize::Small,
     );
 }
 ?>

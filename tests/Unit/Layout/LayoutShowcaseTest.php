@@ -90,7 +90,7 @@ class LayoutShowcaseTest extends Unit
         $figmaKeys = array_keys(LayoutShowcase::getAllFigmaDocs());
         $this->assertSame(array_values(array_intersect($figmaKeys, $keys)), array_slice($keys, 0, count($figmaKeys)));
         // без набора Figma: Placeholder* (не из Figma) и UI/Other
-        $this->assertSame('Parts/Placeholder/PlaceholderAvatar', $keys[count($figmaKeys)]);
+        $this->assertSame('Parts/PartsPlaceholders/PartsPlaceholdersAvatar', $keys[count($figmaKeys)]);
         $this->assertContains('UI/Other/Separator', $keys);
         $this->assertSame('Other', $components['UI/Other/Separator']['group']);
         // раздел фильтрует список
@@ -99,30 +99,30 @@ class LayoutShowcaseTest extends Unit
             LayoutShowcase::getComponents('UI')
         );
         // раздел Parts: блок States (Figma), без группы
-        $states = $components['Parts/States'];
+        $states = $components['Parts/PartsStates'];
         $this->assertSame('Parts', $states['section']);
         $this->assertSame('', $states['group']);
         // блок System лежит в группе System
-        $this->assertSame('System', $components['Parts/System/SystemCookie']['group']);
+        $this->assertSame('PartsSystem', $components['Parts/PartsSystem/PartsSystemCookie']['group']);
         $this->assertSame(
             [
-                'Parts/States', 'Parts/System/SystemCookie', 'Parts/System/SystemConsent', 'Parts/System/SystemAgeGate',
-                'Parts/System/SystemBrowserSupport', 'Parts/System/SystemPreloader', 'Parts/System/SystemMaintenance',
-                'Parts/Brand/BrandLogoAnim', 'Parts/Brand/BrandLogo', 'Parts/Brand/BrandMadeIn', 'Parts/Brand/BrandMadeBy',
-                'Parts/Payment/PaymentLogo', 'Parts/Payment/PaymentList', 'Parts/Delivery/DeliveryLogo', 'Parts/Delivery/DeliveryList', 'Parts/Placeholder/PlaceholderAvatar', 'Parts/Placeholder/PlaceholderImg',
+                'Parts/PartsStates', 'Parts/PartsSystem/PartsSystemCookie', 'Parts/PartsSystem/PartsSystemConsent', 'Parts/PartsSystem/PartsSystemAgeGate',
+                'Parts/PartsSystem/PartsSystemBrowserSupport', 'Parts/PartsSystem/PartsSystemPreloader', 'Parts/PartsSystem/PartsSystemMaintenance',
+                'Parts/PartsBrand/PartsBrandLogoAnim', 'Parts/PartsBrand/PartsBrandLogo', 'Parts/PartsBrand/PartsBrandMadeIn', 'Parts/PartsBrand/PartsBrandMadeBy',
+                'Parts/PartsPayments/PartsPaymentsLogo', 'Parts/PartsPayments/PartsPaymentsList', 'Parts/PartsDelivery/PartsDeliveryLogo', 'Parts/PartsDelivery/PartsDeliveryList', 'Parts/PartsPlaceholders/PartsPlaceholdersAvatar', 'Parts/PartsPlaceholders/PartsPlaceholdersImg',
             ],
             array_keys(LayoutShowcase::getComponents('Parts'))
         );
         // раздел Base (страница Base в Figma): Seo без группы, Nav в группе
-        $this->assertSame('Base', $components['Base/Seo']['section']);
-        $this->assertSame('', $components['Base/Seo']['group']);
-        $this->assertSame('Nav', $components['Base/Nav/NavMenu']['group']);
+        $this->assertSame('Base', $components['Base/BaseSeo/BaseSeoMain']['section']);
+        $this->assertSame('BaseSeo', $components['Base/BaseSeo/BaseSeoMain']['group']);
+        $this->assertSame('BaseNav', $components['Base/BaseNav/BaseNavMenu']['group']);
         $this->assertSame(
             [
-                'Base/Seo', 'Base/Nav/NavBreadcrumbs', 'Base/Nav/NavPagination', 'Base/Nav/NavMenu', 'Base/Nav/NavMenuList',
-                'Base/Item/ItemBenefit', 'Base/Slider/SliderMain', 'Base/Slider/SliderStep', 'Base/Slider/SliderStepItem',
-                'Base/Form/FormCallback', 'Base/Form/FormMailing', 'Base/Form/FormResult', 'Base/Modal/ModalMain',
-                'Base/Geo/GeoModal', 'Base/Geo/GeoMain', 'Base/Geo/GeoList', 'Base/Player/PlayerAudio', 'Base/Player/PlayerWave',
+                'Base/BaseSeo/BaseSeoMain', 'Base/BaseNav/BaseNavBreadcrumbs', 'Base/BaseNav/BaseNavPagination', 'Base/BaseNav/BaseNavMenu', 'Base/BaseNav/BaseNavMenuList',
+                'Base/BaseItems/BaseItemsBenefit', 'Base/BaseSlider/BaseSliderMain', 'Base/BaseSlider/BaseSliderStep', 'Base/BaseSlider/BaseSliderStepItem',
+                'Base/BaseForm/BaseFormCallback', 'Base/BaseForm/BaseFormMailing', 'Base/BaseForm/BaseFormResult', 'Base/BaseModal/BaseModalMain',
+                'Base/BaseGeo/BaseGeoModal', 'Base/BaseGeo/BaseGeoMain', 'Base/BaseGeo/BaseGeoList', 'Base/BasePlayer/BasePlayerAudio', 'Base/BasePlayer/BasePlayerWave',
             ],
             array_keys(LayoutShowcase::getComponents('Base'))
         );
@@ -505,7 +505,7 @@ class LayoutShowcaseTest extends Unit
         $hard = [];
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root)) as $file) {
             // исключения: радиусы, нарисованные в иконке Figma или вне шкалы (логотип, чекбокс размера m)
-            $exception = str_contains($file->getPathname(), 'Parts' . DIRECTORY_SEPARATOR . 'Brand')
+            $exception = str_contains($file->getPathname(), 'Parts' . DIRECTORY_SEPARATOR . 'PartsBrand')
                 || str_contains($file->getPathname(), 'Switch' . DIRECTORY_SEPARATOR . 'SwitchCheckbox');
             if ($file->getExtension() !== 'scss' || $exception) {
                 continue;

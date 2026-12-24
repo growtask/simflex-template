@@ -14,7 +14,7 @@ class LayoutStylesTest extends Unit
 {
     /** Цвета числами: флаги и логотипы (нарисованы в Figma), маска чекбокса, обводка образцов цвета */
     private const COLOR_EXCEPTIONS = [
-        'Parts/Brand/BrandMadeIn',
+        'Parts/PartsBrand/PartsBrandMadeIn',
         'UI/Input/InputPhone',
         'UI/Switch/SwitchCheckbox',
         'UI/Switch/SwitchRadioColor',

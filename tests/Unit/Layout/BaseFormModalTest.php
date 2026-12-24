@@ -3,10 +3,10 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Base\Form\FormCallback\FormCallbackState;
-use Simflex\Core\Layout\Components\Base\Form\FormCallback\Layout as FormCallback;
-use Simflex\Core\Layout\Components\Base\Form\FormMailing\Layout as FormMailing;
-use Simflex\Core\Layout\Components\Base\Modal\ModalMain\Layout as ModalMain;
+use Simflex\Core\Layout\Components\Base\BaseForm\BaseFormCallback\BaseFormCallbackState;
+use Simflex\Core\Layout\Components\Base\BaseForm\BaseFormCallback\Layout as BaseFormCallback;
+use Simflex\Core\Layout\Components\Base\BaseForm\BaseFormMailing\Layout as BaseFormMailing;
+use Simflex\Core\Layout\Components\Base\BaseModal\BaseModalMain\Layout as BaseModalMain;
 use Simflex\Core\System\Container;
 use Simflex\Core\System\Location;
 
@@ -31,7 +31,7 @@ class BaseFormModalTest extends Unit
 
     public function testMailingIsCallbackWithRequiredEmailOnly(): void
     {
-        $html = FormMailing::drawFormMailing(guard: false);
+        $html = BaseFormMailing::drawBaseFormMailing(guard: false);
         $this->assertStringContainsString('callback mailing', str_replace(['callback-layout_grid ', 'callback-state_default ', 'callback-theme_light '], '', $html));
         $this->assertStringContainsString('name="email"', $html);
         $this->assertStringContainsString('required', $html);
@@ -43,29 +43,29 @@ class BaseFormModalTest extends Unit
         $this->assertStringContainsString('Подписаться', $html);
         $this->assertStringContainsString('Вы подписаны', $html);
         $this->assertStringContainsString('name="consent"', $html);
-        $this->assertStringNotContainsString('name="consent"', FormMailing::drawFormMailing(consent: false, guard: false));
+        $this->assertStringNotContainsString('name="consent"', BaseFormMailing::drawBaseFormMailing(consent: false, guard: false));
     }
 
     public function testCallbackEmailIsOptionalByDefault(): void
     {
-        $html = FormCallback::drawFormCallback(guard: false);
+        $html = BaseFormCallback::drawBaseFormCallback(guard: false);
         $this->assertStringContainsString('Почта', $html);
         $this->assertStringNotContainsString('Почта*', $html);
-        $this->assertStringContainsString('Почта*', FormCallback::drawFormCallback(emailRequired: true, guard: false));
-        $sending = FormCallback::drawFormCallback(state: FormCallbackState::Sending, guard: false);
+        $this->assertStringContainsString('Почта*', BaseFormCallback::drawBaseFormCallback(emailRequired: true, guard: false));
+        $sending = BaseFormCallback::drawBaseFormCallback(state: BaseFormCallbackState::Sending, guard: false);
         $this->assertStringContainsString('aria-busy="true"', $sending);
     }
 
     public function testModalInlineIsVisibleAndRegularIsHidden(): void
     {
-        $hidden = ModalMain::drawModalMain(id: 'm1', title: 'Окно');
+        $hidden = BaseModalMain::drawBaseModalMain(id: 'm1', title: 'Окно');
         $this->assertMatchesRegularExpression('/id="m1"[^>]*\shidden/', $hidden);
         $this->assertStringNotContainsString('modal_inline', $hidden);
 
-        $inline = ModalMain::drawModalMain(id: 'm2', title: 'Окно', inline: true);
+        $inline = BaseModalMain::drawBaseModalMain(id: 'm2', title: 'Окно', inline: true);
         $this->assertStringContainsString('modal_inline', $inline);
         $this->assertDoesNotMatchRegularExpression('/id="m2"[^>]*\shidden/', $inline);
         $this->assertStringContainsString('role="dialog"', $inline);
-        $this->assertStringContainsString('role="alertdialog"', ModalMain::drawModalMain(id: 'm3', alert: true));
+        $this->assertStringContainsString('role="alertdialog"', BaseModalMain::drawBaseModalMain(id: 'm3', alert: true));
     }
 }

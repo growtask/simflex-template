@@ -3,19 +3,19 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Base\Nav\NavMenu\Layout as NavMenu;
-use Simflex\Core\Layout\Components\Base\Nav\NavMenuList\Layout as NavMenuList;
-use Simflex\Core\Layout\Components\Base\Nav\NavPagination\Layout as NavPagination;
-use Simflex\Core\Layout\Components\Base\Nav\NavPagination\NavPaginationType;
-use Simflex\Core\Layout\Components\Base\Seo\Layout as Seo;
-use Simflex\Core\Layout\Components\Base\Seo\SeoState;
+use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavMenu\Layout as BaseNavMenu;
+use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavMenuList\Layout as BaseNavMenuList;
+use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavPagination\Layout as BaseNavPagination;
+use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavPagination\BaseNavPaginationType;
+use Simflex\Core\Layout\Components\Base\BaseSeo\BaseSeoMain\Layout as BaseSeoMain;
+use Simflex\Core\Layout\Components\Base\BaseSeo\BaseSeoMain\BaseSeoMainState;
 use Simflex\Core\Layout\Components\UI\Button\ButtonSocialSmall\ButtonSocialSmallNetwork;
 use Simflex\Core\Layout\Components\UI\Link\LinkContact\LinkContactType;
 use Simflex\Core\System\Container;
 use Simflex\Core\System\Location;
 
 /**
- * Base/Seo и Base/Nav (страница Base в Figma): SEO-текст, список меню, мобильное меню, пагинация «Показать ещё»
+ * Base/BaseSeo/BaseSeoMain и Base/Nav (страница Base в Figma): SEO-текст, список меню, мобильное меню, пагинация «Показать ещё»
  */
 class BaseNavTest extends Unit
 {
@@ -41,7 +41,7 @@ class BaseNavTest extends Unit
             ['title' => 'Три', 'text' => '<p>Третий</p>'],
             ['title' => 'Четыре', 'text' => '<p>Лишний</p>'],
         ];
-        $html = Seo::drawSeo($columns);
+        $html = BaseSeoMain::drawBaseSeoMain($columns);
         $this->assertStringContainsString('seo_columns_3', $html);
         $this->assertStringNotContainsString('Лишний', $html);
         // свёрнутый текст остаётся в разметке полностью, кнопка помечена aria-expanded
@@ -52,9 +52,9 @@ class BaseNavTest extends Unit
         // заголовок экранируется, текст нет
         $this->assertStringContainsString('Один &lt;b&gt;', $html);
         $this->assertStringContainsString('<h2 class="seo__title">', $html);
-        $this->assertStringContainsString('<h3 class="seo__title">', Seo::drawSeo($columns, headingLevel: 3));
+        $this->assertStringContainsString('<h3 class="seo__title">', BaseSeoMain::drawBaseSeoMain($columns, headingLevel: 3));
 
-        $expanded = Seo::drawSeo([$columns[0]], state: SeoState::Expanded);
+        $expanded = BaseSeoMain::drawBaseSeoMain([$columns[0]], state: BaseSeoMainState::Expanded);
         $this->assertStringContainsString('seo_columns_1 seo_expanded', $expanded);
         $this->assertStringContainsString('aria-expanded="true"', $expanded);
         $this->assertStringContainsString('Свернуть', $expanded);
@@ -62,7 +62,7 @@ class BaseNavTest extends Unit
 
     public function testSeoWithoutMoreIsAlwaysExpandedAndTagsAreLinks(): void
     {
-        $html = Seo::drawSeo(
+        $html = BaseSeoMain::drawBaseSeoMain(
             [['title' => 'Заголовок', 'text' => '<p>Текст</p>']],
             tags: [['name' => 'Диваны', 'link' => '/sofas'], ['name' => 'Кровати', 'link' => '/beds']],
             more: false,
@@ -71,8 +71,8 @@ class BaseNavTest extends Unit
         $this->assertStringNotContainsString('data-sf-seo-toggle', $html);
         $this->assertStringContainsString('<a class="tag tag-gray tag-size_s tag-theme_light" href="/sofas">', $html);
         $this->assertStringContainsString('Популярные запросы', $html);
-        $this->assertSame('', Seo::drawSeo([]));
-        $this->assertSame('', Seo::drawSeo([['title' => '', 'text' => ' ']]));
+        $this->assertSame('', BaseSeoMain::drawBaseSeoMain([]));
+        $this->assertSame('', BaseSeoMain::drawBaseSeoMain([['title' => '', 'text' => ' ']]));
     }
 
     public function testNavMenuListSubmenuAndCurrent(): void
@@ -84,21 +84,21 @@ class BaseNavTest extends Unit
             ]],
             ['text' => 'Блог', 'link' => '/blog'],
         ];
-        $html = NavMenuList::drawNavMenuList($items);
+        $html = BaseNavMenuList::drawBaseNavMenuList($items);
         $this->assertStringContainsString('aria-current="page"', $html);
         $this->assertStringContainsString('aria-expanded="true"', $html);
         $this->assertStringContainsString('nav-menu-list__item_open', $html);
         $this->assertStringContainsString('href="/about"', $html);
         $this->assertSame(1, substr_count($html, 'data-sf-menu-toggle'));
-        $closed = NavMenuList::drawNavMenuList([['text' => 'Информация', 'children' => [['text' => 'А', 'link' => '/a']]]]);
+        $closed = BaseNavMenuList::drawBaseNavMenuList([['text' => 'Информация', 'children' => [['text' => 'А', 'link' => '/a']]]]);
         $this->assertStringContainsString('aria-expanded="false"', $closed);
         $this->assertStringNotContainsString('nav-menu-list__item_open', $closed);
-        $this->assertSame('', NavMenuList::drawNavMenuList([]));
+        $this->assertSame('', BaseNavMenuList::drawBaseNavMenuList([]));
     }
 
     public function testNavMenuPartsAreOptional(): void
     {
-        $full = NavMenu::drawNavMenu(
+        $full = BaseNavMenu::drawBaseNavMenu(
             [['text' => 'Каталог', 'link' => '/catalog']],
             location: 'Москва',
             contacts: [
@@ -118,7 +118,7 @@ class BaseNavTest extends Unit
         $this->assertStringContainsString('https://t.me/x', $full);
         $this->assertStringContainsString('Связаться', $full);
 
-        $bare = NavMenu::drawNavMenu([['text' => 'Каталог', 'link' => '/catalog']], logoHref: '');
+        $bare = BaseNavMenu::drawBaseNavMenu([['text' => 'Каталог', 'link' => '/catalog']], logoHref: '');
         $this->assertStringNotContainsString('nav-menu__location', $bare);
         $this->assertStringNotContainsString('nav-menu__contacts', $bare);
         $this->assertStringNotContainsString('nav-menu__socials', $bare);
@@ -127,14 +127,14 @@ class BaseNavTest extends Unit
 
     public function testPaginationMoreType(): void
     {
-        $html = NavPagination::drawNavPagination(2, 6, '/list?page={page}', type: NavPaginationType::More, caption: '20 из 120');
+        $html = BaseNavPagination::drawBaseNavPagination(2, 6, '/list?page={page}', type: BaseNavPaginationType::More, caption: '20 из 120');
         $this->assertStringContainsString('pagination_type_more', $html);
         $this->assertStringContainsString('Показать ещё', $html);
         $this->assertStringContainsString('href="/list?page=3"', $html);
         $this->assertStringContainsString('20 из 120', $html);
         $this->assertStringNotContainsString('pagination__list', $html);
         // последняя порция: кнопка отключена
-        $last = NavPagination::drawNavPagination(6, 6, '/list?page={page}', type: NavPaginationType::More);
+        $last = BaseNavPagination::drawBaseNavPagination(6, 6, '/list?page={page}', type: BaseNavPaginationType::More);
         $this->assertStringNotContainsString('href="/list?page=7"', $last);
     }
 }

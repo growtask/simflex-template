@@ -118,7 +118,7 @@
 - Тесты: `AcceptanceTester::dontSeeLogProblems()` принимает ожидаемые записи лога (`FormCallbackCest` — заявка без токена
   отклонена защитой от ботов); список закрывается с анимацией — `PrivilegeAssignCest` ждёт скрытия; `FileManagerCest`
   ждёт ответа сервера до 10 с; `FormFieldsCest` ждёт ухода удалённого тега (анимация); `PublicRootCest` создаёт
-  `public/uf/files`, если его нет. Главная (`Extensions/Content/tpl/index.tpl`) — на `Base/Item/ItemBenefit`.
+  `public/uf/files`, если его нет. Главная (`Extensions/Content/tpl/index.tpl`) — на `Base/BaseItems/BaseItemsBenefit`.
 
 - Спрайт иконок `public/assets/default/icons/icons.svg`: внутри разделов (`group-action`, `group-direction`…) иконки
   разложены по подгруппам из Figma — вложенные `<g id="group-<раздел>-<подгруппа>" data-title="…">` (`rotate`, `save`,

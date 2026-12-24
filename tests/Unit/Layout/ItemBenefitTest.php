@@ -3,15 +3,15 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\Base\Item\ItemBenefit\ItemBenefitAlign;
-use Simflex\Core\Layout\Components\Base\Item\ItemBenefit\ItemBenefitLayout;
-use Simflex\Core\Layout\Components\Base\Item\ItemBenefit\ItemBenefitSize;
-use Simflex\Core\Layout\Components\Base\Item\ItemBenefit\ItemBenefitType;
-use Simflex\Core\Layout\Components\Base\Item\ItemBenefit\Layout as Benefit;
+use Simflex\Core\Layout\Components\Base\BaseItems\BaseItemsBenefit\BaseItemsBenefitAlign;
+use Simflex\Core\Layout\Components\Base\BaseItems\BaseItemsBenefit\BaseItemsBenefitLayout;
+use Simflex\Core\Layout\Components\Base\BaseItems\BaseItemsBenefit\BaseItemsBenefitSize;
+use Simflex\Core\Layout\Components\Base\BaseItems\BaseItemsBenefit\BaseItemsBenefitType;
+use Simflex\Core\Layout\Components\Base\BaseItems\BaseItemsBenefit\Layout as Benefit;
 use Simflex\Core\System\Container;
 
 /**
- * Отрисовка Base/Item/ItemBenefit: размеры, enum, доступность
+ * Отрисовка Base/BaseItems/BaseItemsBenefit: размеры, enum, доступность
  */
 class ItemBenefitTest extends Unit
 {
@@ -31,13 +31,13 @@ class ItemBenefitTest extends Unit
 
     public function testBenefitClassesAndMarker(): void
     {
-        $html = Benefit::drawItemBenefit(
+        $html = Benefit::drawBaseItemsBenefit(
             title: 'Доставка <i>',
             text: 'Быстро',
             icon: 'clock',
-            size: ItemBenefitSize::Large,
-            layout: ItemBenefitLayout::Horizontal,
-            align: ItemBenefitAlign::Center,
+            size: BaseItemsBenefitSize::Large,
+            layout: BaseItemsBenefitLayout::Horizontal,
+            align: BaseItemsBenefitAlign::Center,
             card: true,
             className: 'extra'
         );
@@ -58,12 +58,12 @@ class ItemBenefitTest extends Unit
 
     public function testBenefitNumberLinkAndBadge(): void
     {
-        $html = Benefit::drawItemBenefit(
+        $html = Benefit::drawBaseItemsBenefit(
             title: 'Шаг',
             text: 'Текст',
             number: '01',
-            type: ItemBenefitType::Number,
-            size: ItemBenefitSize::Small,
+            type: BaseItemsBenefitType::Number,
+            size: BaseItemsBenefitSize::Small,
             link: ['text' => 'Подробнее', 'href' => '/about'],
             badge: '24/7',
             headingLevel: 4
@@ -83,14 +83,14 @@ class ItemBenefitTest extends Unit
 
     public function testBenefitIgnoresLinkWithoutHref(): void
     {
-        $html = Benefit::drawItemBenefit(title: 'A', link: ['text' => 'Подробнее', 'href' => '']);
+        $html = Benefit::drawBaseItemsBenefit(title: 'A', link: ['text' => 'Подробнее', 'href' => '']);
 
         $this->assertStringNotContainsString('benefit__link', $html);
     }
 
     public function testBenefitList(): void
     {
-        $html = Benefit::drawItemBenefitList(
+        $html = Benefit::drawBaseItemsBenefitList(
             items: [
                 ['title' => 'Один', 'icon' => 'clock'],
                 ['icon' => 'file'],
@@ -103,6 +103,6 @@ class ItemBenefitTest extends Unit
         $this->assertStringStartsWith('<ul class="benefit-list list-extra"', $html);
         $this->assertSame(2, substr_count($html, '<li'));
         $this->assertSame(2, substr_count($html, 'item-extra'));
-        $this->assertSame('', Benefit::drawItemBenefitList(items: []));
+        $this->assertSame('', Benefit::drawBaseItemsBenefitList(items: []));
     }
 }
