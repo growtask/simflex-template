@@ -129,7 +129,7 @@
   `DEVELOPER=1`) — страница на компонент с примером, всеми вариантами в светлой и тёмной темах, списком файлов и
   разделом «Переопределение»; логика страницы — Alpine.js (`public/assets/default/ui-showcase/`). Чтобы
   открыть витрину, создайте в админке страницу с шаблоном «Витрина UI» (например, адрес `/ui`); компонент
-  выбирается параметром `?component=UI/Badge`. Страница выводится без шапки, подвала и окна заявки: шаблон `ui.tpl` ставит флаг `Container::set('themeBare', true)`, а `theme/default/index.tpl` по нему пропускает их (свою тему сайта — доработайте так же). Тест `tests/Unit/Layout/LayoutShowcaseTest.php`.
+  выбирается параметром `?component=UI/UIBadges/UIBadgesMain`. Страница выводится без шапки, подвала и окна заявки: шаблон `ui.tpl` ставит флаг `Container::set('themeBare', true)`, а `theme/default/index.tpl` по нему пропускает их (свою тему сайта — доработайте так же). Тест `tests/Unit/Layout/LayoutShowcaseTest.php`.
 - Спрайт иконок темы `default` (`public/assets/default/icons/icons.svg`) заменён набором из дизайн-системы:
   обычные иконки, `-slim` и соцсети.
 - Сервис `cron` в `docker-compose.yml` выполняет `php sf cron/worker` вместо shell-цикла с `sleep`
@@ -223,7 +223,7 @@
   (цветные) и `icon-social-monochrome-<сеть>` (`currentColor`) для figma, google, instagram, max, rutube, telegram,
   vkontakte, whatsapp, yandex, yandex-zen, youtube; их использует компонент `Social`. Старые `icon-social-mono-*` оставлены.
 - Шапка сайта: ключи настроек `header_banner_text`, `header_banner_button`, `header_banner_link` (строка над шапкой,
-  `28_settings.php`), вёрстка модуля «Меню» (`Extensions/Menu/tpl`: `Tab` и `DropdownTab`), раздел `header`
+  `28_settings.php`), вёрстка модуля «Меню» (`Extensions/Menu/tpl`: `Tab` и `UIDropdownTab`), раздел `header`
   в `public/assets/default/css/site.css` (поля шапки 250 / 45 / 16).
 - Стили блоков `fs` (баннер) и `features` (преимущества, сетка 4 / 4 / 2 / 1) и поля страницы `--page-gutter`
   в `public/assets/default/css/site.css`.

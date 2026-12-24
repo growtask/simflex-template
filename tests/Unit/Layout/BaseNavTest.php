@@ -9,8 +9,8 @@ use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavPagination\Layout as Base
 use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavPagination\BaseNavPaginationType;
 use Simflex\Core\Layout\Components\Base\BaseSeo\BaseSeoMain\Layout as BaseSeoMain;
 use Simflex\Core\Layout\Components\Base\BaseSeo\BaseSeoMain\BaseSeoMainState;
-use Simflex\Core\Layout\Components\UI\Button\ButtonSocialSmall\ButtonSocialSmallNetwork;
-use Simflex\Core\Layout\Components\UI\Link\LinkContact\LinkContactType;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsSocialSmall\UIButtonsSocialSmallNetwork;
+use Simflex\Core\Layout\Components\UI\UILinks\UILinksContact\UILinksContactType;
 use Simflex\Core\System\Container;
 use Simflex\Core\System\Location;
 
@@ -102,10 +102,10 @@ class BaseNavTest extends Unit
             [['text' => 'Каталог', 'link' => '/catalog']],
             location: 'Москва',
             contacts: [
-                ['type' => LinkContactType::Phone, 'value' => '+7 (800) 555-35-35'],
-                ['type' => LinkContactType::Email, 'value' => 'info@example.com'],
+                ['type' => UILinksContactType::Phone, 'value' => '+7 (800) 555-35-35'],
+                ['type' => UILinksContactType::Email, 'value' => 'info@example.com'],
             ],
-            socials: [['network' => ButtonSocialSmallNetwork::Telegram, 'href' => 'https://t.me/x']],
+            socials: [['network' => UIButtonsSocialSmallNetwork::Telegram, 'href' => 'https://t.me/x']],
             buttonText: 'Связаться',
             buttonLink: '/contacts',
         );

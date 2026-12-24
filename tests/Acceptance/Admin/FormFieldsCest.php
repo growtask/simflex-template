@@ -6,7 +6,7 @@ use Tests\Support\AcceptanceTester;
 use Tests\Support\Admin\FieldsFixture;
 
 /**
- * Поля формы на компонентах Layout: дата (InputMainKind::Date + Calendar), теги (TagsInput), картинка
+ * Поля формы на компонентах Layout: дата (UIInputsMainKind::Date + Calendar), теги (TagsInput), картинка
  * «Из библиотеки» (Uploader + файловый менеджер)
  */
 class FormFieldsCest

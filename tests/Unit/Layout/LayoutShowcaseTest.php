@@ -72,27 +72,27 @@ class LayoutShowcaseTest extends Unit
     {
         $components = LayoutShowcase::getComponents();
 
-        $badge = $components['UI/Badge'];
-        $this->assertSame('Badge', $badge['name']);
+        $badge = $components['UI/UIBadges/UIBadgesMain'];
+        $this->assertSame('UIBadgesMain', $badge['name']);
         $this->assertSame('UI', $badge['section']);
-        $this->assertSame('', $badge['group']);
+        $this->assertSame('UIBadges', $badge['group']);
         $this->assertTrue($badge['inCore']);
         $this->assertFalse($badge['inSite']);
         $this->assertFalse($badge['overrides']);
         $this->assertSame(LayoutShowcase::SOURCE_CORE, $badge['demoSource']);
         // компонент во вложенной папке
-        $this->assertSame('Button', $components['UI/Button/ButtonMain']['group']);
+        $this->assertSame('UIButtons', $components['UI/UIButtons/UIButtonsMain']['group']);
         foreach ($components as $component) {
             $this->assertFileExists($component['demo']);
         }
-        // порядок страницы UI в Figma (figma-docs.php), компоненты без набора Figma (UI/Other) - в конце
+        // порядок страницы UI в Figma (figma-docs.php), компоненты без набора Figma - в конце
         $keys = array_keys($components);
         $figmaKeys = array_keys(LayoutShowcase::getAllFigmaDocs());
         $this->assertSame(array_values(array_intersect($figmaKeys, $keys)), array_slice($keys, 0, count($figmaKeys)));
-        // без набора Figma: Placeholder* (не из Figma) и UI/Other
+        // без набора Figma: Placeholder* (не из Figma) и UISeparator
         $this->assertSame('Parts/PartsPlaceholders/PartsPlaceholdersAvatar', $keys[count($figmaKeys)]);
-        $this->assertContains('UI/Other/Separator', $keys);
-        $this->assertSame('Other', $components['UI/Other/Separator']['group']);
+        $this->assertContains('UI/UISeparator', $keys);
+        $this->assertSame('', $components['UI/UISeparator']['group']);
         // раздел фильтрует список
         $this->assertSame(
             array_filter($components, static fn(array $component): bool => $component['section'] === 'UI'),
@@ -102,7 +102,7 @@ class LayoutShowcaseTest extends Unit
         $states = $components['Parts/PartsStates'];
         $this->assertSame('Parts', $states['section']);
         $this->assertSame('', $states['group']);
-        // блок System лежит в группе System
+        // блок PartsSystem — группа PartsSystem
         $this->assertSame('PartsSystem', $components['Parts/PartsSystem/PartsSystemCookie']['group']);
         $this->assertSame(
             [
@@ -172,7 +172,7 @@ class LayoutShowcaseTest extends Unit
             foreach (array_keys(LayoutShowcase::THEMES) as $theme) {
                 $html = LayoutShowcase::renderDemo($key, $theme);
                 // тосты не зависят от темы: демо выводит их только в светлой
-                if ($key === 'UI/Feedback/FeedbackToast' && $theme === 'dark') {
+                if ($key === 'UI/UIFeedback/UIFeedbackToast' && $theme === 'dark') {
                     $this->assertSame('', trim($html));
                     continue;
                 }
@@ -228,7 +228,7 @@ class LayoutShowcaseTest extends Unit
 
     /**
      * Демо компонента со style.scss подключает ассеты своего Layout (draw* вызывает draw() или useLayout()):
-     * иначе стили не попадут на страницу и компонент станет невидимым, как было у LoaderSkeleton::drawLoaderSkeleton()
+     * иначе стили не попадут на страницу и компонент станет невидимым, как было у UILoadersSkeleton::drawUILoadersSkeleton()
      */
     public function testEveryComponentDemoRegistersItsAssets(): void
     {
@@ -296,14 +296,14 @@ class LayoutShowcaseTest extends Unit
 
     public function testDemoShowsComponentInThemeOfShowcase(): void
     {
-        $this->assertStringContainsString('btn-theme_dark', LayoutShowcase::renderDemo('UI/Button/ButtonMain', 'dark'));
-        $this->assertStringContainsString('btn-theme_light', LayoutShowcase::renderDemo('UI/Button/ButtonMain', 'light'));
+        $this->assertStringContainsString('btn-theme_dark', LayoutShowcase::renderDemo('UI/UIButtons/UIButtonsMain', 'dark'));
+        $this->assertStringContainsString('btn-theme_light', LayoutShowcase::renderDemo('UI/UIButtons/UIButtonsMain', 'light'));
     }
 
     public function testUnknownComponentOrThemeGivesEmptyString(): void
     {
         $this->assertSame('', LayoutShowcase::renderDemo('UI/Nope', 'light'));
-        $this->assertSame('', LayoutShowcase::renderDemo('UI/Badge', 'sepia'));
+        $this->assertSame('', LayoutShowcase::renderDemo('UI/UIBadges/UIBadgesMain', 'sepia'));
         // путь выше каталога компонентов не обходит список
         $this->assertSame('', LayoutShowcase::renderDemo('../../../composer', 'light'));
         $this->assertNull(LayoutShowcase::getComponent('../../../composer'));
@@ -311,20 +311,20 @@ class LayoutShowcaseTest extends Unit
 
     public function testSiteComponentOverridesCoreFiles(): void
     {
-        $this->createSiteFile('UI/Badge/demo.tpl', '<p>демо сайта <?= $theme ?></p>');
+        $this->createSiteFile('UI/UIBadges/UIBadgesMain/demo.tpl', '<p>демо сайта <?= $theme ?></p>');
 
         $components = LayoutShowcase::getComponents();
-        $badge = $components['UI/Badge'];
+        $badge = $components['UI/UIBadges/UIBadgesMain'];
 
         $this->assertTrue($badge['inCore']);
         $this->assertTrue($badge['inSite']);
         $this->assertTrue($badge['overrides']);
         $this->assertSame(LayoutShowcase::SOURCE_SITE, $badge['demoSource']);
-        $this->assertStringContainsString('демо сайта dark', LayoutShowcase::renderDemo('UI/Badge', 'dark'));
+        $this->assertStringContainsString('демо сайта dark', LayoutShowcase::renderDemo('UI/UIBadges/UIBadgesMain', 'dark'));
         // остальные компоненты ядра не затронуты
-        $this->assertFalse($components['UI/Button/ButtonMain']['overrides']);
+        $this->assertFalse($components['UI/UIButtons/UIButtonsMain']['overrides']);
 
-        $files = LayoutShowcase::getFiles('UI/Badge');
+        $files = LayoutShowcase::getFiles('UI/UIBadges/UIBadgesMain');
         $this->assertSame('replaced', $files['demo.tpl']['status']);
         $this->assertSame('core', $files['Layout.php']['status']);
         $this->assertNotNull($files['demo.tpl']['core']);
@@ -347,10 +347,10 @@ class LayoutShowcaseTest extends Unit
 
     public function testBrokenDemoShowsErrorInsteadOfFailing(): void
     {
-        $this->createSiteFile('UI/Badge/demo.tpl', '<?php throw new \RuntimeException("нет параметра"); ?>');
+        $this->createSiteFile('UI/UIBadges/UIBadgesMain/demo.tpl', '<?php throw new \RuntimeException("нет параметра"); ?>');
         $level = ob_get_level();
 
-        $html = LayoutShowcase::renderDemo('UI/Badge', 'light');
+        $html = LayoutShowcase::renderDemo('UI/UIBadges/UIBadgesMain', 'light');
 
         $this->assertStringContainsString('ui-showcase__error', $html);
         $this->assertStringContainsString('нет параметра', $html);
@@ -368,7 +368,7 @@ class LayoutShowcaseTest extends Unit
         $files = [
             $root . '/src/Layout/Components/Shop/Card/CardShop/demo.tpl' => '<p>карточка магазина <?= $theme ?></p>',
             $root . '/src/Layout/Components/Shop/Card/CardShop/Layout.php' => '<?php',
-            $root . '/src/Layout/Components/UI/Badge/demo.tpl' => '<p>чужой бейдж</p>',
+            $root . '/src/Layout/Components/UI/UIBadges/UIBadgesMain/demo.tpl' => '<p>чужой бейдж</p>',
             $root . '/src/Layout/figma-docs.php' => "<?php return ['Shop/Card/CardShop' => [['Cards/shop', 'карточка', 'зачем', 'как', '—']]];",
         ];
         foreach ($files as $file => $content) {
@@ -407,8 +407,8 @@ class LayoutShowcaseTest extends Unit
             $this->assertSame('Cards/shop', LayoutShowcase::getFigmaDocs('Shop/Card/CardShop')[0]['set']);
             $this->assertSame('core', LayoutShowcase::getFiles('Shop/Card/CardShop')['Layout.php']['status']);
             // раздел UI остаётся у ядра
-            $this->assertSame(LayoutShowcase::PACKAGE_CORE, LayoutShowcase::getComponent('UI/Badge')['package']);
-            $this->assertStringNotContainsString('чужой бейдж', LayoutShowcase::renderDemo('UI/Badge', 'light'));
+            $this->assertSame(LayoutShowcase::PACKAGE_CORE, LayoutShowcase::getComponent('UI/UIBadges/UIBadgesMain')['package']);
+            $this->assertStringNotContainsString('чужой бейдж', LayoutShowcase::renderDemo('UI/UIBadges/UIBadgesMain', 'light'));
 
             // сайт переопределяет компонент расширения
             $this->createSiteFile('Shop/Card/CardShop/demo.tpl', '<p>карточка сайта</p>');
@@ -422,7 +422,7 @@ class LayoutShowcaseTest extends Unit
                 @unlink($file);
             }
             foreach (['/src/Layout/Components/Shop/Card/CardShop', '/src/Layout/Components/Shop/Card', '/src/Layout/Components/Shop',
-                         '/src/Layout/Components/UI/Badge', '/src/Layout/Components/UI', '/src/Layout/Components', '/src/Layout', '/src', ''] as $dir) {
+                         '/src/Layout/Components/UI/UIBadges/UIBadgesMain', '/src/Layout/Components/UI/UIBadges', '/src/Layout/Components/UI', '/src/Layout/Components', '/src/Layout', '/src', ''] as $dir) {
                 @rmdir($root . $dir);
             }
         }
@@ -449,7 +449,7 @@ class LayoutShowcaseTest extends Unit
                 $this->assertNotSame('', $set['how'], $set['set']);
             }
         }
-        $this->assertSame('Buttons/main', LayoutShowcase::getFigmaDocs('UI/Button/ButtonMain')[0]['set']);
+        $this->assertSame('Buttons/main', LayoutShowcase::getFigmaDocs('UI/UIButtons/UIButtonsMain')[0]['set']);
         $this->assertSame([], LayoutShowcase::getFigmaDocs('UI/Nope'));
     }
 
@@ -506,7 +506,7 @@ class LayoutShowcaseTest extends Unit
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root)) as $file) {
             // исключения: радиусы, нарисованные в иконке Figma или вне шкалы (логотип, чекбокс размера m)
             $exception = str_contains($file->getPathname(), 'Parts' . DIRECTORY_SEPARATOR . 'PartsBrand')
-                || str_contains($file->getPathname(), 'Switch' . DIRECTORY_SEPARATOR . 'SwitchCheckbox');
+                || str_contains($file->getPathname(), 'UISwitches' . DIRECTORY_SEPARATOR . 'UISwitchesCheckBox');
             if ($file->getExtension() !== 'scss' || $exception) {
                 continue;
             }

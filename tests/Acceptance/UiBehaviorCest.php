@@ -54,7 +54,7 @@ class UiBehaviorCest
 
     public function focusRingOnlyFromKeyboard(AcceptanceTester $I): void
     {
-        $this->open($I, 'UI/Input/InputMain');
+        $this->open($I, 'UI/UIInputs/UIInputsMain');
         $field = '.text-input-size_m .text-input__field';
         $this->clickInView($I, $field);
         $I->assertSame('none', $this->js($I, 'return getComputedStyle(document.activeElement).outlineStyle'), 'По клику кольца нет');
@@ -67,7 +67,7 @@ class UiBehaviorCest
 
     public function dropdownByMouseAndKeyboard(AcceptanceTester $I): void
     {
-        $this->open($I, 'UI/Dropdown/DropdownMain');
+        $this->open($I, 'UI/UIDropdown/UIDropdownMain');
         $field = '#sf-dropdown-2';
         $panel = '#sf-dropdown-2-panel';
         $this->clickInView($I, $field);
@@ -100,7 +100,7 @@ class UiBehaviorCest
 
     public function dateFieldPicksDayInCalendar(AcceptanceTester $I): void
     {
-        $this->open($I, 'UI/Input/InputDate');
+        $this->open($I, 'UI/UIInputs/UIInputsDate');
         $root = '.text-input:has([data-sf-date="date"])';
         $toggle = $root . ' [data-sf-date-toggle]';
         $this->clickInView($I, $toggle);
@@ -122,7 +122,7 @@ class UiBehaviorCest
 
     public function accordionOpensOneItem(AcceptanceTester $I): void
     {
-        $this->open($I, 'UI/Accordion');
+        $this->open($I, 'UI/UIAccordion/UIAccordionMain');
         $first = '#sf-accordion-1-content';
         $I->seeElementInDOM($first . '[inert]');
         $this->clickInView($I, '[aria-controls="sf-accordion-1-content"]');
@@ -133,7 +133,7 @@ class UiBehaviorCest
 
     public function tabsSwitchAndGlide(AcceptanceTester $I): void
     {
-        $this->open($I, 'UI/Tab/TabMain');
+        $this->open($I, 'UI/UITabs/UITabsMain');
         $group = '[data-sf-tabs]';
         $this->clickInView($I, $group . ' .tab:nth-child(3)');
         $I->seeElement($group . ' .tab:nth-child(3).active[aria-selected="true"]');
@@ -151,7 +151,7 @@ class UiBehaviorCest
 
     public function toastsStackAsDeck(AcceptanceTester $I): void
     {
-        $this->open($I, 'UI/Feedback/FeedbackToast');
+        $this->open($I, 'UI/UIFeedback/UIFeedbackToast');
         foreach (['default', 'success', 'error', 'default'] as $type) {
             $this->clickInView($I, '[data-ui-toast="' . $type . '"]');
         }
@@ -167,7 +167,7 @@ class UiBehaviorCest
 
     public function tagsInputAddsAndRemovesTags(AcceptanceTester $I): void
     {
-        $this->open($I, 'UI/Input/InputTags');
+        $this->open($I, 'UI/UIInputs/UIInputsTags');
         $root = '.tags-input[data-allow-new]';
         $I->seeElementInDOM($root);
         $text = $root . ' input.text-input__field';
@@ -184,14 +184,14 @@ class UiBehaviorCest
 
     public function sortInPlaceAndButtonLoad(AcceptanceTester $I): void
     {
-        $this->open($I, 'UI/Switch/SwitchSort');
+        $this->open($I, 'UI/UISwitches/UISwitchesSort');
         $box = '[data-sf-sort]:has(> button)';
         $this->clickInView($I, $box . ' > button:last-of-type');
         $I->assertSame('descending', $this->js($I, 'return document.querySelector(\'' . $box . ' > .sort__glide\').dataset.direction'));
         $this->clickInView($I, $box . ' > button:last-of-type');
         $I->assertSame('none', $this->js($I, 'return document.querySelector(\'' . $box . ' > .sort__glide\').dataset.direction'));
 
-        $this->open($I, 'UI/Button/ButtonMain');
+        $this->open($I, 'UI/UIButtons/UIButtonsMain');
         $button = '[id^="ui-btn-morph"] .btn';
         $this->js($I, 'SfUi.buttonLoad(document.querySelector(\'' . $button . '\'), true)');
         $I->waitForElement($button . '.loading.btn_morph-shrink[aria-busy="true"]', 3);
@@ -205,7 +205,7 @@ class UiBehaviorCest
     public function passwordCodeStepperAndTooltip(AcceptanceTester $I): void
     {
         // пароль: кнопка-глаз показывает и прячет текст
-        $this->open($I, 'UI/Input/InputPassword');
+        $this->open($I, 'UI/UIInputs/UIInputsPassword');
         $toggle = '.text-input:has([data-sf-password-toggle]:not([disabled])) [data-sf-password-toggle]';
         $field = '.text-input:has([data-sf-password-toggle]:not([disabled])) .text-input__field';
         $this->clickInView($I, $toggle);
@@ -215,14 +215,14 @@ class UiBehaviorCest
         $I->assertSame('password', $this->js($I, 'return document.querySelector(\'' . $field . '\').type'));
 
         // код: цифры переходят по ячейкам, значение собирается в скрытом поле
-        $this->open($I, 'UI/Input/InputCode');
+        $this->open($I, 'UI/UIInputs/UIInputsCode');
         $code = '#ui-code-empty-light';
         $this->clickInView($I, $code . ' .code-input__digit');
         $I->pressKey($code . ' .code-input__digit', '1', '2', '3', '4');
         $I->waitForJS('return document.querySelector(\'' . $code . ' [data-sf-code-value]\').value.startsWith("1234")', 3);
 
         // количество: «+» увеличивает, «−» на минимуме недоступна
-        $this->open($I, 'UI/Stepper/StepperQuantity');
+        $this->open($I, 'UI/UIStepper/UIStepperQuantity');
         $stepper = '[data-sf-stepper]:has([data-sf-stepper-step="-1"][disabled])';
         $input = $this->js($I, 'const s = document.querySelector(\'' . $stepper . '\'); s.id ||= "test-stepper"; return s.id');
         $before = (int)$this->js($I, 'return document.querySelector("#' . $input . ' input").value');
@@ -231,7 +231,7 @@ class UiBehaviorCest
         $I->dontSeeElement('#' . $input . ' [data-sf-stepper-step="-1"][disabled]');
 
         // подсказка: показ по фокусу, Esc прячет
-        $this->open($I, 'UI/Tooltip/TooltipMain');
+        $this->open($I, 'UI/UITooltip/UITooltipMain');
         $I->executeJS('document.querySelector("[data-sf-tooltip] button").scrollIntoView({block: "center", behavior: "instant"})');
         $I->pressKey('[data-sf-tooltip] button', WebDriverKeys::SHIFT);
         $this->js($I, 'document.querySelector("[data-sf-tooltip] button").focus()');
@@ -243,7 +243,7 @@ class UiBehaviorCest
 
     public function navigationHidesLinksAndMarksSection(AcceptanceTester $I): void
     {
-        $this->open($I, 'UI/Navigation/NavigationContents');
+        $this->open($I, 'UI/UINavigation/UINavigationContents');
         $I->executeJS('const t = document.querySelector("[data-navigation-contents-toggle]"); t.id = "test-toggle"; t.click()');
         $I->seeElement('#test-toggle[aria-expanded="false"]');
         $I->assertTrue($I->executeJS('return document.querySelector(".navigation-contents__links").hidden'));
@@ -255,7 +255,7 @@ class UiBehaviorCest
 
     public function progressFollowsScroll(AcceptanceTester $I): void
     {
-        $this->open($I, 'UI/Navigation/NavigationProgress');
+        $this->open($I, 'UI/UINavigation/UINavigationProgress');
         // демо рисует постоянные значения: следить за прокруткой страницы заставляем первый из них
         $I->executeJS('document.querySelector(".navigation-progress").setAttribute("data-navigation-progress", ""); window.scrollTo({top: document.documentElement.scrollHeight, behavior: "instant"}); window.dispatchEvent(new Event("resize"))');
         $I->waitForJS('return document.querySelector(".navigation-progress [role=progressbar]").getAttribute("aria-valuenow") === "100"', 3);

@@ -4,29 +4,29 @@ namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
 use Simflex\Core\System\Container;
-use Simflex\Core\Layout\Components\UI\Badge\BadgeSize;
-use Simflex\Core\Layout\Components\UI\Badge\BadgeStyle;
-use Simflex\Core\Layout\Components\UI\Badge\Layout as Badge;
-use Simflex\Core\Layout\Components\UI\Button\ButtonMain\ButtonMainIconPos;
-use Simflex\Core\Layout\Components\UI\Button\ButtonMain\ButtonMainSize;
-use Simflex\Core\Layout\Components\UI\Button\ButtonMain\ButtonMainStyle;
-use Simflex\Core\Layout\Components\UI\Button\ButtonMain\Layout as Button;
-use Simflex\Core\Layout\Components\UI\Switch\SwitchCheckbox\SwitchCheckboxSize;
-use Simflex\Core\Layout\Components\UI\Switch\SwitchCheckbox\Layout as Checkbox;
-use Simflex\Core\Layout\Components\UI\Dropdown\DropdownTab\DropdownTabStyle;
-use Simflex\Core\Layout\Components\UI\Dropdown\DropdownTab\Layout as DropdownTab;
-use Simflex\Core\Layout\Components\UI\Marker\Layout as Marker;
-use Simflex\Core\Layout\Components\UI\Marker\MarkerSize;
-use Simflex\Core\Layout\Components\UI\Marker\MarkerStyle;
-use Simflex\Core\Layout\Components\UI\Marker\MarkerTheme;
-use Simflex\Core\Layout\Components\UI\Other\Separator\Layout as Separator;
-use Simflex\Core\Layout\Components\UI\Other\Separator\SeparatorOrientation;
-use Simflex\Core\Layout\Components\UI\Tab\TabMain\Layout as Tab;
-use Simflex\Core\Layout\Components\UI\Tab\TabMain\TabMainSize;
-use Simflex\Core\Layout\Components\UI\Tab\TabMain\TabMainStyle;
-use Simflex\Core\Layout\Components\UI\Input\InputMain\Layout as TextInput;
-use Simflex\Core\Layout\Components\UI\Input\InputMain\InputMainKind;
-use Simflex\Core\Layout\Components\UI\Input\InputMain\InputMainLabelPos;
+use Simflex\Core\Layout\Components\UI\UIBadges\UIBadgesMain\UIBadgesMainSize;
+use Simflex\Core\Layout\Components\UI\UIBadges\UIBadgesMain\UIBadgesMainStyle;
+use Simflex\Core\Layout\Components\UI\UIBadges\UIBadgesMain\Layout as UIBadgesMain;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsMain\UIButtonsMainIconPos;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsMain\UIButtonsMainSize;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsMain\UIButtonsMainStyle;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsMain\Layout as Button;
+use Simflex\Core\Layout\Components\UI\UISwitches\UISwitchesCheckBox\UISwitchesCheckBoxSize;
+use Simflex\Core\Layout\Components\UI\UISwitches\UISwitchesCheckBox\Layout as Checkbox;
+use Simflex\Core\Layout\Components\UI\UIDropdown\UIDropdownTab\UIDropdownTabStyle;
+use Simflex\Core\Layout\Components\UI\UIDropdown\UIDropdownTab\Layout as UIDropdownTab;
+use Simflex\Core\Layout\Components\UI\UIMarker\UIMarkerMain\Layout as UIMarkerMain;
+use Simflex\Core\Layout\Components\UI\UIMarker\UIMarkerMain\UIMarkerMainSize;
+use Simflex\Core\Layout\Components\UI\UIMarker\UIMarkerMain\UIMarkerMainStyle;
+use Simflex\Core\Layout\Components\UI\UIMarker\UIMarkerMain\UIMarkerMainTheme;
+use Simflex\Core\Layout\Components\UI\UISeparator\Layout as UISeparator;
+use Simflex\Core\Layout\Components\UI\UISeparator\UISeparatorOrientation;
+use Simflex\Core\Layout\Components\UI\UITabs\UITabsMain\Layout as Tab;
+use Simflex\Core\Layout\Components\UI\UITabs\UITabsMain\UITabsMainSize;
+use Simflex\Core\Layout\Components\UI\UITabs\UITabsMain\UITabsMainStyle;
+use Simflex\Core\Layout\Components\UI\UIInputs\UIInputsMain\Layout as TextInput;
+use Simflex\Core\Layout\Components\UI\UIInputs\UIInputsMain\UIInputsMainKind;
+use Simflex\Core\Layout\Components\UI\UIInputs\UIInputsMain\UIInputsMainLabelPos;
 
 /**
  * Базовые UI-элементы ядра (UI): классы, атрибуты, aria, экранирование, варианты enum
@@ -49,7 +49,7 @@ class UiCoreTest extends Unit
 
     public function testButtonIsButtonByDefault(): void
     {
-        $html = Button::drawButtonMain(text: 'Отправить');
+        $html = Button::drawUIButtonsMain(text: 'Отправить');
 
         $this->assertStringContainsString('<button', $html);
         $this->assertStringContainsString('type="button"', $html);
@@ -60,7 +60,7 @@ class UiCoreTest extends Unit
 
     public function testButtonTypeIsNotDuplicated(): void
     {
-        $html = Button::drawButtonMain(text: 'Ok', attributes: ['type' => 'submit', 'data-x' => 'a"b']);
+        $html = Button::drawUIButtonsMain(text: 'Ok', attributes: ['type' => 'submit', 'data-x' => 'a"b']);
 
         $this->assertSame(1, substr_count($html, 'type="submit"'));
         $this->assertStringContainsString('data-x="a&quot;b"', $html);
@@ -68,11 +68,11 @@ class UiCoreTest extends Unit
 
     public function testButtonLinkWithIcons(): void
     {
-        $html = Button::drawButtonMain(
+        $html = Button::drawUIButtonsMain(
             text: 'Подробнее',
             link: '/more/?a=1&b=2',
-            style: ButtonMainStyle::Flat,
-            size: ButtonMainSize::Small,
+            style: UIButtonsMainStyle::Flat,
+            size: UIButtonsMainSize::Small,
             iconLeft: 'phone',
             iconRight: 'arrow-up-right',
         );
@@ -89,22 +89,22 @@ class UiCoreTest extends Unit
 
     public function testButtonOldIconParametersStillWork(): void
     {
-        $right = Button::drawButtonMain(text: 'Далее', icon: 'arrow-right', iconPos: ButtonMainIconPos::Right);
+        $right = Button::drawUIButtonsMain(text: 'Далее', icon: 'arrow-right', iconPos: UIButtonsMainIconPos::Right);
         $this->assertStringContainsString('btn__icon_right', $right);
         $this->assertStringNotContainsString('btn__icon_left', $right);
 
-        $only = Button::drawButtonMain(icon: 'close', attributes: ['aria-label' => 'Закрыть']);
+        $only = Button::drawUIButtonsMain(icon: 'close', attributes: ['aria-label' => 'Закрыть']);
         $this->assertStringContainsString('btn__icon_center', $only);
         $this->assertStringContainsString('aria-label="Закрыть"', $only);
     }
 
     public function testButtonDisabled(): void
     {
-        $button = Button::drawButtonMain(text: 'Нельзя', disabled: true);
+        $button = Button::drawUIButtonsMain(text: 'Нельзя', disabled: true);
         $this->assertStringContainsString(' disabled', $button);
         $this->assertStringContainsString('aria-disabled="true"', $button);
 
-        $link = Button::drawButtonMain(text: 'Нельзя', link: '/x/', disabled: true);
+        $link = Button::drawUIButtonsMain(text: 'Нельзя', link: '/x/', disabled: true);
         $this->assertStringNotContainsString('href=', $link);
         $this->assertStringContainsString('aria-disabled="true"', $link);
         $this->assertStringContainsString('tabindex="-1"', $link);
@@ -112,7 +112,7 @@ class UiCoreTest extends Unit
 
     public function testButtonLoad(): void
     {
-        $html = Button::drawButtonMain(text: 'Отправка', load: true);
+        $html = Button::drawUIButtonsMain(text: 'Отправка', load: true);
 
         $this->assertStringContainsString('aria-busy="true"', $html);
         $this->assertMatchesRegularExpression('/class="[^"]*\bloading\b/', $html);
@@ -121,28 +121,28 @@ class UiCoreTest extends Unit
 
     public function testTabLinkActiveAndFigmaStyles(): void
     {
-        $html = Tab::drawTabMain(text: 'Услуги', link: '/services/', style: TabMainStyle::Soft, size: TabMainSize::ExtraSmall, active: true);
+        $html = Tab::drawUITabsMain(text: 'Услуги', link: '/services/', style: UITabsMainStyle::Soft, size: UITabsMainSize::ExtraSmall, active: true);
 
         $this->assertStringContainsString('tab-soft tab-size_xs', $html);
         $this->assertStringContainsString('active', $html);
         $this->assertStringContainsString('aria-current="page"', $html);
-        $this->assertSame('filled', TabMainStyle::Filled->value);
+        $this->assertSame('filled', UITabsMainStyle::Filled->value);
     }
 
     public function testTabButtonRoleAndDisabled(): void
     {
-        $html = Tab::drawTabMain(text: 'Отзывы', attributes: ['role' => 'tab'], active: true);
+        $html = Tab::drawUITabsMain(text: 'Отзывы', attributes: ['role' => 'tab'], active: true);
         $this->assertStringContainsString('aria-selected="true"', $html);
         $this->assertSame(1, substr_count($html, 'type="button"'));
 
-        $disabled = Tab::drawTabMain(text: 'Нет', link: '/no/', disabled: true);
+        $disabled = Tab::drawUITabsMain(text: 'Нет', link: '/no/', disabled: true);
         $this->assertStringNotContainsString('href=', $disabled);
         $this->assertStringContainsString('aria-disabled="true"', $disabled);
     }
 
     public function testTabIconOnlyHasNoText(): void
     {
-        $html = Tab::drawTabMain(iconLeft: 'home', attributes: ['aria-label' => 'Главная']);
+        $html = Tab::drawUITabsMain(iconLeft: 'home', attributes: ['aria-label' => 'Главная']);
 
         $this->assertStringNotContainsString('tab__text', $html);
         $this->assertStringContainsString('tab__icon-left', $html);
@@ -150,10 +150,10 @@ class UiCoreTest extends Unit
 
     public function testDropdownTabIsDisclosure(): void
     {
-        $html = DropdownTab::drawDropdownTab(
+        $html = UIDropdownTab::drawUIDropdownTab(
             text: 'Информация',
             link: '/info/',
-            style: DropdownTabStyle::Flat,
+            style: UIDropdownTabStyle::Flat,
             options: [
                 ['text' => 'О нас', 'link' => '/about/', 'active' => true],
                 ['text' => 'Новости', 'link' => '/news/'],
@@ -173,42 +173,42 @@ class UiCoreTest extends Unit
 
     public function testMarkerStylesIconsAndLabel(): void
     {
-        $default = Marker::drawMarker();
+        $default = UIMarkerMain::drawUIMarkerMain();
         $this->assertStringContainsString('marker marker-main marker-size_m marker-theme_light', $default);
         // main и success: галочка рисуется линией (svg.marker__check), у остальных — иконка стиля
         $this->assertStringContainsString('marker__check', $default);
-        $this->assertStringContainsString('#icon-check', Marker::drawMarker(style: MarkerStyle::Gray));
+        $this->assertStringContainsString('#icon-check', UIMarkerMain::drawUIMarkerMain(style: UIMarkerMainStyle::Gray));
         $this->assertStringNotContainsString('role="status"', $default);
 
-        $error = Marker::drawMarker(size: MarkerSize::Large, style: MarkerStyle::Error, theme: MarkerTheme::Dark, label: 'Ошибка "отправки"');
+        $error = UIMarkerMain::drawUIMarkerMain(size: UIMarkerMainSize::Large, style: UIMarkerMainStyle::Error, theme: UIMarkerMainTheme::Dark, label: 'Ошибка "отправки"');
         $this->assertStringContainsString('marker-error marker-size_l marker-theme_dark', $error);
         $this->assertStringContainsString('#icon-close', $error);
         $this->assertStringContainsString('role="status"', $error);
         $this->assertStringContainsString('aria-label="Ошибка &quot;отправки&quot;"', $error);
 
-        $load = Marker::drawMarker(style: MarkerStyle::Load);
+        $load = UIMarkerMain::drawUIMarkerMain(style: UIMarkerMainStyle::Load);
         $this->assertStringContainsString('loader-icon', $load);
         $this->assertStringNotContainsString('<use', $load);
     }
 
     public function testBadgeCounterAndIconOnly(): void
     {
-        $counter = Badge::drawBadge(text: '150', style: BadgeStyle::Error, size: BadgeSize::ExtraSmall);
+        $counter = UIBadgesMain::drawUIBadgesMain(text: '150', style: UIBadgesMainStyle::Error, size: UIBadgesMainSize::ExtraSmall);
         $this->assertStringContainsString('99+', $counter);
         $this->assertStringContainsString('badge-error badge-size_xs', $counter);
 
-        $this->assertStringContainsString('>7<', Badge::drawBadge(text: '7'));
+        $this->assertStringContainsString('>7<', UIBadgesMain::drawUIBadgesMain(text: '7'));
 
-        $icon = Badge::drawBadge(icon: 'check');
+        $icon = UIBadgesMain::drawUIBadgesMain(icon: 'check');
         $this->assertStringContainsString('badge_icon-only', $icon);
         $this->assertStringContainsString('aria-hidden="true"', $icon);
     }
 
     public function testSeparatorIsDecorativeByDefault(): void
     {
-        $this->assertStringContainsString('aria-hidden="true"', Separator::drawSeparator());
+        $this->assertStringContainsString('aria-hidden="true"', UISeparator::drawUISeparator());
 
-        $html = Separator::drawSeparator(orientation: SeparatorOrientation::Vertical, decorative: false);
+        $html = UISeparator::drawUISeparator(orientation: UISeparatorOrientation::Vertical, decorative: false);
         $this->assertStringContainsString('role="separator"', $html);
         $this->assertStringContainsString('aria-orientation="vertical"', $html);
         $this->assertStringNotContainsString('aria-hidden', $html);
@@ -216,10 +216,10 @@ class UiCoreTest extends Unit
 
     public function testTextInputBase(): void
     {
-        $html = TextInput::drawInputMain(
+        $html = TextInput::drawUIInputsMain(
             placeholder: 'Имя',
             labelText: 'Ваше имя',
-            labelPos: InputMainLabelPos::Standard,
+            labelPos: UIInputsMainLabelPos::Standard,
             id: 'name',
             attributes: ['name' => 'name', 'required' => ''],
         );
@@ -236,17 +236,17 @@ class UiCoreTest extends Unit
 
     public function testTextInputHiddenLabelAndAccessibleName(): void
     {
-        $html = TextInput::drawInputMain(placeholder: 'Поиск', labelText: 'Поиск по сайту', id: 's');
+        $html = TextInput::drawUIInputsMain(placeholder: 'Поиск', labelText: 'Поиск по сайту', id: 's');
 
         $this->assertStringContainsString('text-input__label visually-hidden', $html);
 
-        $noLabel = TextInput::drawInputMain(placeholder: 'Поиск', id: 's');
+        $noLabel = TextInput::drawUIInputsMain(placeholder: 'Поиск', id: 's');
         $this->assertStringContainsString('aria-label="Поиск"', $noLabel);
     }
 
     public function testTextInputPhone(): void
     {
-        $html = TextInput::drawInputMain(kind: InputMainKind::Phone, attributes: ['name' => 'phone'], id: 'ph');
+        $html = TextInput::drawUIInputsMain(kind: UIInputsMainKind::Phone, attributes: ['name' => 'phone'], id: 'ph');
 
         $this->assertStringContainsString('type="tel"', $html);
         $this->assertStringContainsString('inputmode="tel"', $html);
@@ -261,7 +261,7 @@ class UiCoreTest extends Unit
 
     public function testTextInputPhoneFilledCountsDigits(): void
     {
-        $html = TextInput::drawInputMain(kind: InputMainKind::Phone, value: '+7 (999) 123', id: 'ph');
+        $html = TextInput::drawUIInputsMain(kind: UIInputsMainKind::Phone, value: '+7 (999) 123', id: 'ph');
 
         $this->assertStringContainsString('>7/11<', $html);
         $this->assertStringContainsString('text-input_filled', $html);
@@ -270,7 +270,7 @@ class UiCoreTest extends Unit
 
     public function testTextInputEmail(): void
     {
-        $html = TextInput::drawInputMain(kind: InputMainKind::Email, id: 'em');
+        $html = TextInput::drawUIInputsMain(kind: UIInputsMainKind::Email, id: 'em');
 
         $this->assertStringContainsString('type="email"', $html);
         $this->assertStringContainsString('autocomplete="email"', $html);
@@ -282,7 +282,7 @@ class UiCoreTest extends Unit
 
     public function testTextInputErrorAndEscaping(): void
     {
-        $html = TextInput::drawInputMain(error: 'Заполните <поле>', value: 'a"b', id: 'x', counter: true, maxLength: 20);
+        $html = TextInput::drawUIInputsMain(error: 'Заполните <поле>', value: 'a"b', id: 'x', counter: true, maxLength: 20);
 
         $this->assertStringContainsString('Заполните &lt;поле&gt;', $html);
         $this->assertStringContainsString('text-input_error', $html);
@@ -295,28 +295,28 @@ class UiCoreTest extends Unit
 
     public function testTextInputDisabledClass(): void
     {
-        $html = TextInput::drawInputMain(id: 'x', attributes: ['disabled' => '']);
+        $html = TextInput::drawUIInputsMain(id: 'x', attributes: ['disabled' => '']);
 
         $this->assertStringContainsString('text-input_disabled', $html);
     }
 
     public function testCheckboxConsentPolicyLink(): void
     {
-        $html = Checkbox::drawSwitchCheckbox(policy: true, policyUrl: '/privacy/', attributes: ['name' => 'agree', 'required' => '']);
+        $html = Checkbox::drawUISwitchesCheckBox(policy: true, policyUrl: '/privacy/', attributes: ['name' => 'agree', 'required' => '']);
 
         $this->assertStringContainsString('type="checkbox"', $html);
         $this->assertSame(1, substr_count($html, 'type="checkbox"'));
         $this->assertStringContainsString('href="/privacy/"', $html);
         $this->assertStringContainsString('name="agree"', $html);
 
-        $this->assertStringContainsString('href="/policy"', Checkbox::drawSwitchCheckbox(policy: true));
+        $this->assertStringContainsString('href="/policy"', Checkbox::drawUISwitchesCheckBox(policy: true));
     }
 
     public function testCheckboxSizeStatesAndText(): void
     {
-        $html = Checkbox::drawSwitchCheckbox(
+        $html = Checkbox::drawUISwitchesCheckBox(
             text: 'Согласен с <a href="/p/">правилами</a>',
-            size: SwitchCheckboxSize::Large,
+            size: UISwitchesCheckBoxSize::Large,
             error: true,
             attributes: ['disabled' => ''],
         );

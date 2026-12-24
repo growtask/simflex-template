@@ -3,7 +3,7 @@
 /**
  * Витрина UI-компонентов: страница на компонент (демо из demo.tpl в папках компонентов ядра, расширений
  * и сайта, см. Simflex\Core\Layout\LayoutShowcase). Только в режиме разработки.
- * Страница создаётся в админке с шаблоном «Витрина UI»; компонент выбирается параметром ?component=UI/Badge.
+ * Страница создаётся в админке с шаблоном «Витрина UI»; компонент выбирается параметром ?component=UI/UIBadges/UIBadgesMain.
  */
 
 use Simflex\Core\Http\PageAssets;
@@ -269,7 +269,7 @@ $currentSection = $component['section'] ?? ($page === 'block' ? strstr($blockKey
                             Строка ведёт на страницу компонента.</p>
                         <p class="docs-muted">Наборы <code class="docs-inline">focus</code> (кольцо фокуса с клавиатуры) — поведение:
                             оно реализовано в стилях каждого компонента, а образец показан у компонента, к которому относится набор.
-                            Наборы <code class="docs-inline">hint</code> (подсказки кнопки, таба, поля) — это TooltipMain.</p>
+                            Наборы <code class="docs-inline">hint</code> (подсказки кнопки, таба, поля) — это UITooltipMain.</p>
                         <table class="docs-table">
                             <thead><tr><th>Набор Figma</th><th>Что это</th><th>Блок</th><th>Компонент</th></tr></thead>
                             <tbody>

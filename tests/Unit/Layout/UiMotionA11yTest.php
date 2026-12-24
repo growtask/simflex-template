@@ -3,21 +3,21 @@
 namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
-use Simflex\Core\Layout\Components\UI\Accordion\Layout as Accordion;
-use Simflex\Core\Layout\Components\UI\Badge\Layout as Badge;
-use Simflex\Core\Layout\Components\UI\Button\ButtonMain\ButtonMainState;
-use Simflex\Core\Layout\Components\UI\Button\ButtonMain\Layout as Button;
-use Simflex\Core\Layout\Components\UI\Input\InputDate\Layout as InputDate;
-use Simflex\Core\Layout\Components\UI\Input\InputMain\Layout as TextInput;
-use Simflex\Core\Layout\Components\UI\Loader\LoaderMain\Layout as Loader;
-use Simflex\Core\Layout\Components\UI\Loader\LoaderOverlay\Layout as LoaderOverlay;
-use Simflex\Core\Layout\Components\UI\Marker\Layout as Marker;
-use Simflex\Core\Layout\Components\UI\Marker\MarkerStyle;
-use Simflex\Core\Layout\Components\UI\Switch\SwitchSort\Layout as Sort;
-use Simflex\Core\Layout\Components\UI\Switch\SwitchSort\SwitchSortDirection;
-use Simflex\Core\Layout\Components\UI\Tab\TabMain\Layout as Tab;
-use Simflex\Core\Layout\Components\UI\Textarea\Layout as Textarea;
-use Simflex\Core\Layout\Components\UI\Textarea\TextareaState;
+use Simflex\Core\Layout\Components\UI\UIAccordion\UIAccordionMain\Layout as UIAccordionMain;
+use Simflex\Core\Layout\Components\UI\UIBadges\UIBadgesMain\Layout as UIBadgesMain;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsMain\UIButtonsMainState;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsMain\Layout as Button;
+use Simflex\Core\Layout\Components\UI\UIInputs\UIInputsDate\Layout as UIInputsDate;
+use Simflex\Core\Layout\Components\UI\UIInputs\UIInputsMain\Layout as TextInput;
+use Simflex\Core\Layout\Components\UI\UILoaders\UILoadersMain\Layout as Loader;
+use Simflex\Core\Layout\Components\UI\UILoaders\UILoadersOverlay\Layout as UILoadersOverlay;
+use Simflex\Core\Layout\Components\UI\UIMarker\UIMarkerMain\Layout as UIMarkerMain;
+use Simflex\Core\Layout\Components\UI\UIMarker\UIMarkerMain\UIMarkerMainStyle;
+use Simflex\Core\Layout\Components\UI\UISwitches\UISwitchesSort\Layout as Sort;
+use Simflex\Core\Layout\Components\UI\UISwitches\UISwitchesSort\UISwitchesSortDirection;
+use Simflex\Core\Layout\Components\UI\UITabs\UITabsMain\Layout as Tab;
+use Simflex\Core\Layout\Components\UI\UITextarea\UITextareaMain\Layout as UITextareaMain;
+use Simflex\Core\Layout\Components\UI\UITextarea\UITextareaMain\UITextareaMainState;
 use Simflex\Core\System\Container;
 use Simflex\Core\System\Location;
 
@@ -43,7 +43,7 @@ class UiMotionA11yTest extends Unit
 
     public function testAccordionLinksButtonAndRegion(): void
     {
-        $closed = Accordion::drawAccordion(title: 'Доставка', description: '<p>Текст</p>', id: 'faq-1');
+        $closed = UIAccordionMain::drawUIAccordionMain(title: 'Доставка', description: '<p>Текст</p>', id: 'faq-1');
         $this->assertStringContainsString('aria-expanded="false"', $closed);
         $this->assertStringContainsString('aria-controls="faq-1-content"', $closed);
         $this->assertStringContainsString('aria-labelledby="faq-1-title"', $closed);
@@ -52,30 +52,30 @@ class UiMotionA11yTest extends Unit
         $this->assertStringNotContainsString('role="tab', $closed);
         $this->assertStringNotContainsString('data-multiple-open', $closed);
 
-        $open = Accordion::drawAccordion(title: 'Оплата', id: 'faq-2', open: true, multipleOpen: true);
+        $open = UIAccordionMain::drawUIAccordionMain(title: 'Оплата', id: 'faq-2', open: true, multipleOpen: true);
         $this->assertStringContainsString('aria-expanded="true"', $open);
         $this->assertDoesNotMatchRegularExpression('/id="faq-2-content"[^>]*\sinert/', $open);
         $this->assertStringContainsString('data-multiple-open', $open);
 
         // id по умолчанию у каждого пункта свой
         $this->assertNotSame(
-            $this->ids(Accordion::drawAccordion(title: 'А')),
-            $this->ids(Accordion::drawAccordion(title: 'Б'))
+            $this->ids(UIAccordionMain::drawUIAccordionMain(title: 'А')),
+            $this->ids(UIAccordionMain::drawUIAccordionMain(title: 'Б'))
         );
     }
 
     public function testTabRolesAndSelection(): void
     {
-        $active = Tab::drawTabMain(text: 'Описание', active: true, attributes: ['role' => 'tab']);
+        $active = Tab::drawUITabsMain(text: 'Описание', active: true, attributes: ['role' => 'tab']);
         $this->assertStringContainsString('aria-selected="true"', $active);
         $this->assertStringContainsString('tab ', $active);
         $this->assertStringContainsString(' active', $active);
-        $this->assertStringContainsString('aria-selected="false"', Tab::drawTabMain(text: 'Отзывы', attributes: ['role' => 'tab']));
+        $this->assertStringContainsString('aria-selected="false"', Tab::drawUITabsMain(text: 'Отзывы', attributes: ['role' => 'tab']));
         // ссылка-вкладка: текущая страница, а не выбор
-        $link = Tab::drawTabMain(text: 'Раздел', link: '/a', active: true);
+        $link = Tab::drawUITabsMain(text: 'Раздел', link: '/a', active: true);
         $this->assertStringContainsString('aria-current="page"', $link);
         $this->assertStringNotContainsString('aria-selected', $link);
-        $disabled = Tab::drawTabMain(text: 'Нет', link: '/b', disabled: true);
+        $disabled = Tab::drawUITabsMain(text: 'Нет', link: '/b', disabled: true);
         $this->assertStringContainsString('aria-disabled="true"', $disabled);
         $this->assertStringContainsString('tabindex="-1"', $disabled);
         $this->assertStringNotContainsString('href=', $disabled);
@@ -83,21 +83,21 @@ class UiMotionA11yTest extends Unit
 
     public function testFieldErrorIsLinkedToMessage(): void
     {
-        $html = TextInput::drawInputMain(id: 'email', error: 'Неверная почта');
+        $html = TextInput::drawUIInputsMain(id: 'email', error: 'Неверная почта');
         $this->assertStringContainsString('aria-invalid="true"', $html);
         $this->assertMatchesRegularExpression('/aria-describedby="([^"]+)"/', $html);
         preg_match('/aria-describedby="([^"]+)"/', $html, $m);
         $this->assertStringContainsString('id="' . explode(' ', $m[1])[0] . '"', $html);
         $this->assertStringContainsString('Неверная почта', $html);
-        $this->assertStringNotContainsString('aria-invalid', TextInput::drawInputMain(id: 'ok'));
+        $this->assertStringNotContainsString('aria-invalid', TextInput::drawUIInputsMain(id: 'ok'));
 
-        $area = Textarea::drawTextarea(id: 'msg', state: TextareaState::Error);
+        $area = UITextareaMain::drawUITextareaMain(id: 'msg', state: UITextareaMainState::Error);
         $this->assertStringContainsString('textarea', $area);
     }
 
     public function testDateFieldOpensCalendarDialog(): void
     {
-        $html = InputDate::drawInputDate(value: '24.11.2026');
+        $html = UIInputsDate::drawUIInputsDate(value: '24.11.2026');
         $this->assertStringContainsString('data-sf-date="date"', $html);
         $this->assertStringContainsString('aria-haspopup="dialog"', $html);
         $this->assertStringContainsString('aria-expanded="false"', $html);
@@ -107,55 +107,55 @@ class UiMotionA11yTest extends Unit
 
     public function testButtonStatesAndLoad(): void
     {
-        $load = Button::drawButtonMain(text: 'Отправить', load: true);
+        $load = Button::drawUIButtonsMain(text: 'Отправить', load: true);
         $this->assertStringContainsString('aria-busy="true"', $load);
         $this->assertStringContainsString('loading', $load);
         $this->assertStringContainsString('btn__loader', $load);
-        $this->assertStringContainsString(' disabled', Button::drawButtonMain(text: 'Нет', disabled: true));
-        $this->assertStringContainsString('btn-state_success', Button::drawButtonMain(text: 'Готово', state: ButtonMainState::Success));
+        $this->assertStringContainsString(' disabled', Button::drawUIButtonsMain(text: 'Нет', disabled: true));
+        $this->assertStringContainsString('btn-state_success', Button::drawUIButtonsMain(text: 'Готово', state: UIButtonsMainState::Success));
     }
 
     public function testMarkerDrawsCheckForMainAndSuccess(): void
     {
-        foreach ([MarkerStyle::Main, MarkerStyle::Success] as $style) {
-            $html = Marker::drawMarker(style: $style);
+        foreach ([UIMarkerMainStyle::Main, UIMarkerMainStyle::Success] as $style) {
+            $html = UIMarkerMain::drawUIMarkerMain(style: $style);
             $this->assertStringContainsString('marker__check', $html, $style->value);
             $this->assertStringContainsString('pathLength="1"', $html);
         }
         // своя иконка и остальные стили — иконка спрайта
-        $this->assertStringNotContainsString('marker__check', Marker::drawMarker(icon: 'star'));
-        $this->assertStringNotContainsString('marker__check', Marker::drawMarker(style: MarkerStyle::Error));
+        $this->assertStringNotContainsString('marker__check', UIMarkerMain::drawUIMarkerMain(icon: 'star'));
+        $this->assertStringNotContainsString('marker__check', UIMarkerMain::drawUIMarkerMain(style: UIMarkerMainStyle::Error));
     }
 
     public function testLoaderRingAndStaticFrame(): void
     {
-        $html = Loader::drawLoaderMain(label: 'Загрузка');
+        $html = Loader::drawUILoadersMain(label: 'Загрузка');
         $this->assertStringContainsString('role="status"', $html);
         $this->assertStringContainsString('loader__ring', $html);
         $this->assertStringNotContainsString('loader_static', $html);
-        $this->assertStringContainsString('loader_static', Loader::drawLoaderMain(animation: false));
+        $this->assertStringContainsString('loader_static', Loader::drawUILoadersMain(animation: false));
 
-        $overlay = LoaderOverlay::drawLoaderOverlay('<p>Блок</p>');
+        $overlay = UILoadersOverlay::drawUILoadersOverlay('<p>Блок</p>');
         $this->assertStringContainsString('loader-overlay_active', $overlay);
         $this->assertStringContainsString('aria-busy="true"', $overlay);
-        $this->assertStringNotContainsString('aria-busy', LoaderOverlay::drawLoaderOverlay('<p>Блок</p>', active: false));
+        $this->assertStringNotContainsString('aria-busy', UILoadersOverlay::drawUILoadersOverlay('<p>Блок</p>', active: false));
     }
 
     public function testBadgeCountersAndDot(): void
     {
-        $this->assertStringContainsString('>0</span>', Badge::drawBadge(text: '0'));
-        $this->assertStringContainsString('99+', Badge::drawBadge(text: '150'));
-        $this->assertStringContainsString('badge__dot', Badge::drawBadge(dot: true));
+        $this->assertStringContainsString('>0</span>', UIBadgesMain::drawUIBadgesMain(text: '0'));
+        $this->assertStringContainsString('99+', UIBadgesMain::drawUIBadgesMain(text: '150'));
+        $this->assertStringContainsString('badge__dot', UIBadgesMain::drawUIBadgesMain(dot: true));
     }
 
     public function testSortGlideFollowsDirection(): void
     {
-        $links = Sort::drawSwitchSort('Цена', '?sort=price', '?sort=-price', SwitchSortDirection::Descending);
+        $links = Sort::drawUISwitchesSort('Цена', '?sort=price', '?sort=-price', UISwitchesSortDirection::Descending);
         $this->assertStringContainsString('class="sort__glide" data-direction="descending" aria-hidden="true"', $links);
         $this->assertSame(2, substr_count($links, '<a href='));
 
         // без ссылок — кнопки сортировки на месте (script.js)
-        $buttons = Sort::drawSwitchSort('Цена', '', '');
+        $buttons = Sort::drawUISwitchesSort('Цена', '', '');
         $this->assertStringContainsString('data-sf-sort', $buttons);
         $this->assertStringContainsString('data-direction="none"', $buttons);
         $this->assertSame(2, substr_count($buttons, '<button type="button" class="sort-button'));

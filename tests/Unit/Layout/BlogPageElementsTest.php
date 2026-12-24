@@ -17,7 +17,7 @@ use Simflex\Blog\Layout\Components\Blog\BlogPanel\BlogPanelActions\Layout as Act
 use Simflex\Blog\Layout\Components\Blog\BlogPanel\BlogPanelFilter\BlogPanelFilterType;
 use Simflex\Blog\Layout\Components\Blog\BlogPanel\BlogPanelFilter\Layout as Filter;
 use Simflex\Blog\Layout\Components\Blog\BlogPanel\BlogPanelMain\Layout as Panel;
-use Simflex\Core\Layout\Components\UI\Navigation\NavigationProgress\Layout as Progress;
+use Simflex\Core\Layout\Components\UI\UINavigation\UINavigationProgress\Layout as Progress;
 use Simflex\Core\Layout\LayoutManager;
 
 /**
@@ -55,8 +55,8 @@ class BlogPageElementsTest extends Unit
 
     public function testProgressTracksOnlyWhenAsked(): void
     {
-        $this->assertStringContainsString('data-navigation-progress="#post"', Progress::drawNavigationProgress(target: '#post'));
-        $static = Progress::drawNavigationProgress(40, fixed: false, track: false);
+        $this->assertStringContainsString('data-navigation-progress="#post"', Progress::drawUINavigationProgress(target: '#post'));
+        $static = Progress::drawUINavigationProgress(40, fixed: false, track: false);
         $this->assertStringNotContainsString('data-navigation-progress', $static);
         $this->assertStringContainsString('aria-valuenow="40"', $static);
     }

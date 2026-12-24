@@ -45,7 +45,7 @@ class BlogCardsTest extends Unit
     {
         $this->assertSame('', Badges::drawBlogCardsBadges());
         $html = Badges::drawBlogCardsBadges(true, true, '24.10.2024', 'Кат<');
-        // Размер default собран из UI/Badge m, small остался своим
+        // Размер default собран из UI/UIBadges/UIBadgesMain m, small остался своим
         $this->assertStringContainsString('badge-success badge-size_m blog-badges__item', $html);
         $this->assertStringContainsString('badge-secondary', $html);
         $this->assertStringContainsString('Кат&lt;', $html);

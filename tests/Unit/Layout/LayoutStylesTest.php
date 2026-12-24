@@ -15,12 +15,12 @@ class LayoutStylesTest extends Unit
     /** Цвета числами: флаги и логотипы (нарисованы в Figma), маска чекбокса, обводка образцов цвета */
     private const COLOR_EXCEPTIONS = [
         'Parts/PartsBrand/PartsBrandMadeIn',
-        'UI/Input/InputPhone',
-        'UI/Switch/SwitchCheckbox',
-        'UI/Switch/SwitchRadioColor',
+        'UI/UIInputs/UIInputsPhone',
+        'UI/UISwitches/UISwitchesCheckBox',
+        'UI/UISwitches/UISwitchesRadioColor',
     ];
 
-    /** Наведение без своего фокуса: переопределяют цвета вложенной кнопки ButtonMain, кольцо — у неё */
+    /** Наведение без своего фокуса: переопределяют цвета вложенной кнопки UIButtonsMain, кольцо — у неё */
     private const FOCUS_EXCEPTIONS = [
         'Common/CommonFooter',
         'Promo/PromoHeader/PromoHeaderStatic',

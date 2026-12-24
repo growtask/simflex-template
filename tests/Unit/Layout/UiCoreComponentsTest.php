@@ -4,23 +4,23 @@ namespace Tests\Unit\Layout;
 
 use Codeception\Test\Unit;
 use Simflex\Core\System\Container;
-use Simflex\Core\Layout\Components\UI\Link\LinkContact\LinkContactSize;
-use Simflex\Core\Layout\Components\UI\Link\LinkContact\LinkContactStyle;
-use Simflex\Core\Layout\Components\UI\Link\LinkContact\LinkContactType;
-use Simflex\Core\Layout\Components\UI\Link\LinkContact\Layout as Contact;
-use Simflex\Core\Layout\Components\UI\Link\LinkMain\Layout as Link;
-use Simflex\Core\Layout\Components\UI\Link\LinkMain\LinkMainSize;
-use Simflex\Core\Layout\Components\UI\Link\LinkMain\LinkMainStyle;
-use Simflex\Core\Layout\Components\UI\Button\ButtonSocialSmall\Layout as Social;
-use Simflex\Core\Layout\Components\UI\Button\ButtonSocialSmall\ButtonSocialSmallNetwork;
-use Simflex\Core\Layout\Components\UI\Button\ButtonSocialSmall\ButtonSocialSmallStyle;
+use Simflex\Core\Layout\Components\UI\UILinks\UILinksContact\UILinksContactSize;
+use Simflex\Core\Layout\Components\UI\UILinks\UILinksContact\UILinksContactStyle;
+use Simflex\Core\Layout\Components\UI\UILinks\UILinksContact\UILinksContactType;
+use Simflex\Core\Layout\Components\UI\UILinks\UILinksContact\Layout as Contact;
+use Simflex\Core\Layout\Components\UI\UILinks\UILinksMain\Layout as Link;
+use Simflex\Core\Layout\Components\UI\UILinks\UILinksMain\UILinksMainSize;
+use Simflex\Core\Layout\Components\UI\UILinks\UILinksMain\UILinksMainStyle;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsSocialSmall\Layout as Social;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsSocialSmall\UIButtonsSocialSmallNetwork;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsSocialSmall\UIButtonsSocialSmallStyle;
 use Simflex\Core\Layout\Components\Base\BaseSlider\BaseSliderStep\Layout as StepIndicator;
 use Simflex\Core\Layout\Components\Base\BaseSlider\BaseSliderStep\BaseSliderStepSize;
-use Simflex\Core\Layout\Components\UI\Textarea\Layout as Textarea;
-use Simflex\Core\Layout\Components\UI\Textarea\TextareaLabelPos;
-use Simflex\Core\Layout\Components\UI\Textarea\TextareaSize;
-use Simflex\Core\Layout\Components\UI\Textarea\TextareaState;
-use Simflex\Core\Layout\Components\UI\Textarea\TextareaStyle;
+use Simflex\Core\Layout\Components\UI\UITextarea\UITextareaMain\Layout as UITextareaMain;
+use Simflex\Core\Layout\Components\UI\UITextarea\UITextareaMain\UITextareaMainLabelPos;
+use Simflex\Core\Layout\Components\UI\UITextarea\UITextareaMain\UITextareaMainSize;
+use Simflex\Core\Layout\Components\UI\UITextarea\UITextareaMain\UITextareaMainState;
+use Simflex\Core\Layout\Components\UI\UITextarea\UITextareaMain\UITextareaMainStyle;
 
 /**
  * Отрисовка новых компонентов UI: классы, атрибуты, экранирование, enum
@@ -43,15 +43,15 @@ class UiCoreComponentsTest extends Unit
 
     public function testTextareaClassesCounterAndAria(): void
     {
-        $html = Textarea::drawTextarea(
+        $html = UITextareaMain::drawUITextareaMain(
             className: 'extra',
             value: 'абв',
             labelText: 'Комментарий',
             message: 'Слишком коротко',
             id: 'c1',
-            style: TextareaStyle::Outline,
-            size: TextareaSize::Large,
-            state: TextareaState::Error,
+            style: UITextareaMainStyle::Outline,
+            size: UITextareaMainSize::Large,
+            state: UITextareaMainState::Error,
             attributes: ['name' => 'comment']
         );
 
@@ -69,11 +69,11 @@ class UiCoreComponentsTest extends Unit
 
     public function testTextareaEscapesValueAndHiddenLabelBecomesAria(): void
     {
-        $html = Textarea::drawTextarea(
+        $html = UITextareaMain::drawUITextareaMain(
             value: '</textarea><script>x</script>',
             labelText: 'Поле "A"',
             counter: false,
-            labelPos: TextareaLabelPos::Hidden
+            labelPos: UITextareaMainLabelPos::Hidden
         );
 
         $this->assertStringNotContainsString('<script>', $html);
@@ -85,12 +85,12 @@ class UiCoreComponentsTest extends Unit
 
     public function testLinkExternalAndEscaping(): void
     {
-        $html = Link::drawLinkMain(
+        $html = Link::drawUILinksMain(
             text: '<b>Подробнее</b>',
             href: '/a?x=1&y=2',
             external: true,
-            style: LinkMainStyle::Underline,
-            size: LinkMainSize::ExtraLarge
+            style: UILinksMainStyle::Underline,
+            size: UILinksMainSize::ExtraLarge
         );
 
         $this->assertStringContainsString('link-underline', $html);
@@ -104,7 +104,7 @@ class UiCoreComponentsTest extends Unit
 
     public function testLinkInternalHasNoTarget(): void
     {
-        $html = Link::drawLinkMain(text: 'Каталог', href: '/catalog/', iconRight: 'chevron-s-right');
+        $html = Link::drawUILinksMain(text: 'Каталог', href: '/catalog/', iconRight: 'chevron-s-right');
 
         $this->assertStringNotContainsString('target=', $html);
         $this->assertStringContainsString('link__icon-right', $html);
@@ -113,15 +113,15 @@ class UiCoreComponentsTest extends Unit
 
     public function testContactBuildsTelAndMailto(): void
     {
-        $phone = Contact::drawLinkContact(text: '+7 (999) 123-45-67', value: '+7 (999) 123-45-67');
+        $phone = Contact::drawUILinksContact(text: '+7 (999) 123-45-67', value: '+7 (999) 123-45-67');
         $this->assertStringContainsString('href="tel:+79991234567"', $phone);
         $this->assertStringContainsString('+7 (999) 123-45-67</span>', $phone);
 
-        $mail = Contact::drawLinkContact(
+        $mail = Contact::drawUILinksContact(
             value: 'info@example.com',
-            type: LinkContactType::Email,
-            style: LinkContactStyle::Filled,
-            size: LinkContactSize::Large
+            type: UILinksContactType::Email,
+            style: UILinksContactStyle::Filled,
+            size: UILinksContactSize::Large
         );
         $this->assertStringContainsString('href="mailto:info@example.com"', $mail);
         $this->assertStringContainsString('contact-filled', $mail);
@@ -131,7 +131,7 @@ class UiCoreComponentsTest extends Unit
 
     public function testSocialLabelIconsAndRel(): void
     {
-        $html = Social::drawButtonSocialSmall(ButtonSocialSmallNetwork::Vkontakte, 'https://vk.com/x');
+        $html = Social::drawUIButtonsSocialSmall(UIButtonsSocialSmallNetwork::Vkontakte, 'https://vk.com/x');
 
         $this->assertStringContainsString('aria-label="VK"', $html);
         $this->assertStringContainsString('social-network_vkontakte', $html);
@@ -139,7 +139,7 @@ class UiCoreComponentsTest extends Unit
         $this->assertStringContainsString('#icon-social-monochrome-vkontakte', $html);
         $this->assertStringContainsString('rel="noopener"', $html);
 
-        $brand = Social::drawButtonSocialSmall(ButtonSocialSmallNetwork::YandexZen, '/z', label: 'Наш Дзен', style: ButtonSocialSmallStyle::Brand);
+        $brand = Social::drawUIButtonsSocialSmall(UIButtonsSocialSmallNetwork::YandexZen, '/z', label: 'Наш Дзен', style: UIButtonsSocialSmallStyle::Brand);
         $this->assertStringContainsString('aria-label="Наш Дзен"', $brand);
         $this->assertStringContainsString('social-network_yandex-zen', $brand);
         $this->assertStringNotContainsString('#icon-social-yandex-zen"', $brand);

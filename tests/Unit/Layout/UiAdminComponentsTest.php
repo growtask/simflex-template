@@ -8,39 +8,39 @@ use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavPagination\Layout as Pagi
 use Simflex\Core\Layout\Components\Base\BaseNav\BaseNavPagination\BaseNavPaginationType;
 use Simflex\Core\Layout\Components\Parts\PartsPlaceholders\PartsPlaceholdersAvatar\PartsPlaceholdersAvatarStyle;
 use Simflex\Core\Layout\Components\Parts\PartsPlaceholders\PartsPlaceholdersAvatar\Layout as Placeholder;
-use Simflex\Core\Layout\Components\UI\Button\ButtonIconSmall\ButtonIconSmallStyle;
-use Simflex\Core\Layout\Components\UI\Button\ButtonIconSmall\ButtonIconSmallTheme;
-use Simflex\Core\Layout\Components\UI\Button\ButtonIconSmall\Layout as ButtonIcon;
-use Simflex\Core\Layout\Components\UI\Dropdown\DropdownMain\Layout as Dropdown;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsIconSmall\UIButtonsIconSmallStyle;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsIconSmall\UIButtonsIconSmallTheme;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsIconSmall\Layout as ButtonIcon;
+use Simflex\Core\Layout\Components\UI\UIDropdown\UIDropdownMain\Layout as Dropdown;
 use Simflex\Core\Layout\Components\Base\BaseModal\BaseModalMain\Layout as Modal;
-use Simflex\Core\Layout\Components\UI\Badge\BadgeStyle;
-use Simflex\Core\Layout\Components\UI\Badge\Layout as Badge;
-use Simflex\Core\Layout\Components\UI\Button\ButtonMain\ButtonMainStyle;
-use Simflex\Core\Layout\Components\UI\Button\ButtonMain\Layout as Button;
-use Simflex\Core\Layout\Components\UI\Button\ButtonMain\ButtonMainState;
-use Simflex\Core\Layout\Components\UI\Feedback\FeedbackNotice\Layout as Notice;
-use Simflex\Core\Layout\Components\UI\Tag\Layout as Tag;
-use Simflex\Core\Layout\Components\UI\Switch\SwitchToggle\Layout as Toggle;
-use Simflex\Core\Layout\Components\UI\Loader\LoaderMain\Layout as LoaderIcon;
-use Simflex\Core\Layout\Components\UI\Loader\LoaderMain\LoaderMainSize;
-use Simflex\Core\Layout\Components\UI\Switch\SwitchSortButton\Layout as SortButton;
-use Simflex\Core\Layout\Components\UI\Switch\SwitchSortButton\SwitchSortButtonStyle;
-use Simflex\Core\Layout\Components\UI\Switch\SwitchSort\SwitchSortDirection;
-use Simflex\Core\Layout\Components\UI\Stepper\StepperMain\Layout as Stepper;
-use Simflex\Core\Layout\Components\UI\Input\InputMain\Layout as TextInput;
-use Simflex\Core\Layout\Components\UI\Input\InputMain\InputMainKind;
-use Simflex\Core\Layout\Components\UI\Feedback\FeedbackNotice\FeedbackNoticeStyle;
-use Simflex\Core\Layout\Components\UI\Feedback\FeedbackNotice\FeedbackNoticeTheme;
-use Simflex\Core\Layout\Components\UI\Feedback\FeedbackToast\Layout as Toast;
-use Simflex\Core\Layout\Components\UI\Feedback\FeedbackToast\FeedbackToastStyle;
-use Simflex\Core\Layout\Components\UI\Feedback\FeedbackToast\FeedbackToastWidth;
-use Simflex\Core\Layout\Components\UI\Tooltip\TooltipMain\Layout as Tooltip;
-use Simflex\Core\Layout\Components\UI\Tooltip\TooltipMain\TooltipMainPosition;
-use Simflex\Core\Layout\Components\UI\Tooltip\TooltipMain\TooltipMainStyle;
-use Simflex\Core\Layout\Components\UI\Tooltip\TooltipMain\TooltipMainTheme;
+use Simflex\Core\Layout\Components\UI\UIBadges\UIBadgesMain\UIBadgesMainStyle;
+use Simflex\Core\Layout\Components\UI\UIBadges\UIBadgesMain\Layout as UIBadgesMain;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsMain\UIButtonsMainStyle;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsMain\Layout as Button;
+use Simflex\Core\Layout\Components\UI\UIButtons\UIButtonsMain\UIButtonsMainState;
+use Simflex\Core\Layout\Components\UI\UIFeedback\UIFeedbackNotice\Layout as Notice;
+use Simflex\Core\Layout\Components\UI\UITags\UITagsMain\Layout as UITagsMain;
+use Simflex\Core\Layout\Components\UI\UISwitches\UISwitchesToggle\Layout as Toggle;
+use Simflex\Core\Layout\Components\UI\UILoaders\UILoadersMain\Layout as LoaderIcon;
+use Simflex\Core\Layout\Components\UI\UILoaders\UILoadersMain\UILoadersMainSize;
+use Simflex\Core\Layout\Components\UI\UISwitches\UISwitchesSortButton\Layout as SortButton;
+use Simflex\Core\Layout\Components\UI\UISwitches\UISwitchesSortButton\UISwitchesSortButtonStyle;
+use Simflex\Core\Layout\Components\UI\UISwitches\UISwitchesSort\UISwitchesSortDirection;
+use Simflex\Core\Layout\Components\UI\UIStepper\UIStepperMain\Layout as Stepper;
+use Simflex\Core\Layout\Components\UI\UIInputs\UIInputsMain\Layout as TextInput;
+use Simflex\Core\Layout\Components\UI\UIInputs\UIInputsMain\UIInputsMainKind;
+use Simflex\Core\Layout\Components\UI\UIFeedback\UIFeedbackNotice\UIFeedbackNoticeStyle;
+use Simflex\Core\Layout\Components\UI\UIFeedback\UIFeedbackNotice\UIFeedbackNoticeTheme;
+use Simflex\Core\Layout\Components\UI\UIFeedback\UIFeedbackToast\Layout as Toast;
+use Simflex\Core\Layout\Components\UI\UIFeedback\UIFeedbackToast\UIFeedbackToastStyle;
+use Simflex\Core\Layout\Components\UI\UIFeedback\UIFeedbackToast\UIFeedbackToastWidth;
+use Simflex\Core\Layout\Components\UI\UITooltip\UITooltipMain\Layout as Tooltip;
+use Simflex\Core\Layout\Components\UI\UITooltip\UITooltipMain\UITooltipMainPosition;
+use Simflex\Core\Layout\Components\UI\UITooltip\UITooltipMain\UITooltipMainStyle;
+use Simflex\Core\Layout\Components\UI\UITooltip\UITooltipMain\UITooltipMainTheme;
 use Simflex\Core\System\Container;
-use Simflex\Core\Layout\Components\UI\Tooltip\TooltipInfo\Layout as TooltipInfo;
-use Simflex\Core\Layout\Components\UI\Switch\SwitchSort\Layout as Sort;
+use Simflex\Core\Layout\Components\UI\UITooltip\UITooltipInfo\Layout as UITooltipInfo;
+use Simflex\Core\Layout\Components\UI\UISwitches\UISwitchesSort\Layout as Sort;
 
 /**
  * Компоненты Layout, добавленные для админки нового дизайна: ButtonIcon, Tooltip, Notice, Toast, Breadcrumbs,
@@ -64,11 +64,11 @@ class UiAdminComponentsTest extends Unit
 
     public function testButtonIconHasAccessibleName(): void
     {
-        $html = ButtonIcon::drawButtonIconSmall(
+        $html = ButtonIcon::drawUIButtonsIconSmall(
             icon: 'close',
             label: 'Закрыть "окно"',
-            style: ButtonIconSmallStyle::Secondary,
-            theme: ButtonIconSmallTheme::Dark,
+            style: UIButtonsIconSmallStyle::Secondary,
+            theme: UIButtonsIconSmallTheme::Dark,
         );
 
         $this->assertStringContainsString('<button type="button"', $html);
@@ -80,7 +80,7 @@ class UiAdminComponentsTest extends Unit
 
     public function testButtonIconLinkDisabled(): void
     {
-        $html = ButtonIcon::drawButtonIconSmall(icon: 'copy', label: 'Копировать', link: '/copy', disabled: true);
+        $html = ButtonIcon::drawUIButtonsIconSmall(icon: 'copy', label: 'Копировать', link: '/copy', disabled: true);
 
         $this->assertStringStartsWith('<a', trim($html));
         $this->assertStringNotContainsString('<a href=', $html);
@@ -90,12 +90,12 @@ class UiAdminComponentsTest extends Unit
 
     public function testTooltipDescribesTrigger(): void
     {
-        $html = Tooltip::drawTooltipMain(
+        $html = Tooltip::drawUITooltipMain(
             '<button type="button">Сохранить</button>',
             'Сохранить <и выйти>',
-            position: TooltipMainPosition::Left,
-            style: TooltipMainStyle::Error,
-            theme: TooltipMainTheme::Dark,
+            position: UITooltipMainPosition::Left,
+            style: UITooltipMainStyle::Error,
+            theme: UITooltipMainTheme::Dark,
         );
 
         $this->assertMatchesRegularExpression('/<button aria-describedby="(sf-tooltip-\d+)" type="button">/', $html);
@@ -109,15 +109,15 @@ class UiAdminComponentsTest extends Unit
 
     public function testTooltipIdsAreUnique(): void
     {
-        preg_match('/id="(sf-tooltip-\d+)"/', Tooltip::drawTooltipMain('<span></span>', 'a'), $first);
-        preg_match('/id="(sf-tooltip-\d+)"/', Tooltip::drawTooltipMain('<span></span>', 'b'), $second);
+        preg_match('/id="(sf-tooltip-\d+)"/', Tooltip::drawUITooltipMain('<span></span>', 'a'), $first);
+        preg_match('/id="(sf-tooltip-\d+)"/', Tooltip::drawUITooltipMain('<span></span>', 'b'), $second);
 
         $this->assertNotSame($first[1], $second[1]);
     }
 
     public function testTooltipInfoIsIconButton(): void
     {
-        $html = TooltipInfo::drawTooltipInfo('Пояснение');
+        $html = UITooltipInfo::drawUITooltipInfo('Пояснение');
 
         $this->assertStringContainsString('tooltip-info', $html);
         $this->assertStringContainsString('aria-label="Подсказка"', $html);
@@ -127,14 +127,14 @@ class UiAdminComponentsTest extends Unit
 
     public function testNoticeRoleAndIconByStyle(): void
     {
-        $error = Notice::drawFeedbackNotice('Ошибка', 'Проверьте поля', FeedbackNoticeStyle::Error, FeedbackNoticeTheme::Dark, close: true);
+        $error = Notice::drawUIFeedbackNotice('Ошибка', 'Проверьте поля', UIFeedbackNoticeStyle::Error, UIFeedbackNoticeTheme::Dark, close: true);
         $this->assertStringContainsString('role="alert"', $error);
         $this->assertStringContainsString('notice notice_style_error notice-theme_dark', $error);
         $this->assertStringContainsString('#icon-notify-close', $error);
         $this->assertStringContainsString('aria-label="Закрыть"', $error);
         $this->assertStringContainsString('Проверьте поля', $error);
 
-        $info = Notice::drawFeedbackNotice('Готово <b>', style: FeedbackNoticeStyle::Success, icon: false);
+        $info = Notice::drawUIFeedbackNotice('Готово <b>', style: UIFeedbackNoticeStyle::Success, icon: false);
         $this->assertStringContainsString('role="status"', $info);
         $this->assertStringNotContainsString('notice__icon', $info);
         $this->assertStringNotContainsString('data-sf-notice-close', $info);
@@ -144,7 +144,7 @@ class UiAdminComponentsTest extends Unit
 
     public function testToastTimeoutAndAction(): void
     {
-        $html = Toast::drawFeedbackToast('Сохранено', FeedbackToastStyle::Error, FeedbackToastWidth::Fill, actionText: 'Повторить', timeout: 1000);
+        $html = Toast::drawUIFeedbackToast('Сохранено', UIFeedbackToastStyle::Error, UIFeedbackToastWidth::Fill, actionText: 'Повторить', timeout: 1000);
 
         $this->assertStringContainsString('role="alert"', $html);
         $this->assertStringContainsString('toast toast_style_error toast_width_fill', $html);
@@ -157,10 +157,10 @@ class UiAdminComponentsTest extends Unit
 
     public function testToastStackHasTemplatesOfAllStyles(): void
     {
-        $html = Toast::drawFeedbackToastStack(Toast::drawFeedbackToast('Есть', FeedbackToastStyle::Success));
+        $html = Toast::drawUIFeedbackToastStack(Toast::drawUIFeedbackToast('Есть', UIFeedbackToastStyle::Success));
 
         $this->assertStringContainsString('data-sf-toast-stack aria-live="polite"', $html);
-        foreach (FeedbackToastStyle::cases() as $style) {
+        foreach (UIFeedbackToastStyle::cases() as $style) {
             $this->assertStringContainsString('data-sf-toast-template="' . $style->value . '"', $html);
         }
         // тосты вне шаблонов — только переданный
@@ -245,7 +245,7 @@ class UiAdminComponentsTest extends Unit
 
     public function testDropdownSelect(): void
     {
-        $html = Dropdown::drawDropdownMainSelect('status', ['new' => 'Новый', 'work' => 'В <работе>'], 'work', search: true);
+        $html = Dropdown::drawUIDropdownMainSelect('status', ['new' => 'Новый', 'work' => 'В <работе>'], 'work', search: true);
 
         $this->assertStringContainsString('<input type="hidden" name="status"', $html);
         $this->assertStringContainsString('value="work"', $html);
@@ -257,7 +257,7 @@ class UiAdminComponentsTest extends Unit
         $this->assertStringContainsString('>В &lt;работе&gt;</span>', $html);
         $this->assertStringContainsString('data-sf-dropdown-search', $html);
 
-        $empty = Dropdown::drawDropdownMainSelect('status', ['new' => 'Новый'], placeholder: 'Статус');
+        $empty = Dropdown::drawUIDropdownMainSelect('status', ['new' => 'Новый'], placeholder: 'Статус');
         $this->assertStringContainsString('dropdown__value_placeholder', $empty);
         $this->assertStringContainsString('>Статус</span>', $empty);
         $this->assertStringNotContainsString('aria-selected="true"', $empty);
@@ -265,7 +265,7 @@ class UiAdminComponentsTest extends Unit
 
     public function testDropdownMenu(): void
     {
-        $html = Dropdown::drawDropdownMainMenu('<button type="button">Ещё</button>', [
+        $html = Dropdown::drawUIDropdownMainMenu('<button type="button">Ещё</button>', [
             ['text' => 'Редактировать', 'link' => '/edit'],
             ['text' => 'Удалить', 'attributes' => ['data-action' => 'delete'], 'disabled' => true],
         ]);
@@ -283,7 +283,7 @@ class UiAdminComponentsTest extends Unit
 
     public function testSortShowsActiveDirection(): void
     {
-        $html = Sort::drawSwitchSort('Название', '?sort=name', '?sort=-name', SwitchSortDirection::Descending);
+        $html = Sort::drawUISwitchesSort('Название', '?sort=name', '?sort=-name', UISwitchesSortDirection::Descending);
 
         $this->assertStringContainsString('>Название</span>', $html);
         $this->assertStringContainsString('href="?sort=name"', $html);
@@ -291,16 +291,16 @@ class UiAdminComponentsTest extends Unit
         $this->assertMatchesRegularExpression('/href="\?sort=-name" class="[^"]* active"[^>]*aria-pressed="true"/', $html);
         $this->assertSame(1, substr_count($html, 'aria-pressed'));
         $this->assertStringContainsString('#icon-triangle-down', $html);
-        $this->assertSame('descending', SwitchSortDirection::Descending->value);
+        $this->assertSame('descending', UISwitchesSortDirection::Descending->value);
 
-        $line = SortButton::drawSwitchSortButton(true, 'Вверх', style: SwitchSortButtonStyle::Line);
+        $line = SortButton::drawUISwitchesSortButton(true, 'Вверх', style: UISwitchesSortButtonStyle::Line);
         $this->assertStringContainsString('<button type="button"', $line);
         $this->assertStringContainsString('#icon-chevron-s-up', $line);
     }
 
     public function testStepperLimits(): void
     {
-        $html = Stepper::drawStepperMain('npp', 1, min: 1, max: 10, step: 1, label: 'Порядок');
+        $html = Stepper::drawUIStepperMain('npp', 1, min: 1, max: 10, step: 1, label: 'Порядок');
 
         $this->assertStringContainsString('name="npp"', $html);
         $this->assertStringContainsString('value="1"', $html);
@@ -311,7 +311,7 @@ class UiAdminComponentsTest extends Unit
         $this->assertMatchesRegularExpression('/aria-label="Уменьшить"[^>]*disabled/', $html);
         $this->assertDoesNotMatchRegularExpression('/aria-label="Увеличить"[^>]*disabled/', $html);
 
-        $error = Stepper::drawStepperMain('qty', 5, max: 5, error: 'Осталось 5', loading: true);
+        $error = Stepper::drawUIStepperMain('qty', 5, max: 5, error: 'Осталось 5', loading: true);
         $this->assertStringContainsString('aria-invalid="true"', $error);
         $this->assertMatchesRegularExpression('/aria-describedby="(sf-stepper-\d+)-error"/', $error);
         $this->assertStringContainsString('aria-busy="true"', $error);
@@ -321,7 +321,7 @@ class UiAdminComponentsTest extends Unit
 
     public function testTextInputPasswordAndSuccess(): void
     {
-        $html = TextInput::drawInputMain(placeholder: 'Пароль', attributes: ['name' => 'pass'], kind: InputMainKind::Password);
+        $html = TextInput::drawUIInputsMain(placeholder: 'Пароль', attributes: ['name' => 'pass'], kind: UIInputsMainKind::Password);
 
         $this->assertStringContainsString('type="password"', $html);
         $this->assertStringContainsString('autocomplete="current-password"', $html);
@@ -332,28 +332,28 @@ class UiAdminComponentsTest extends Unit
         $this->assertStringContainsString('text-input__slot', $html);
         $this->assertStringNotContainsString('text-input__reset', $html);
 
-        $success = TextInput::drawInputMain(placeholder: 'Логин', value: 'admin', success: true);
+        $success = TextInput::drawUIInputsMain(placeholder: 'Логин', value: 'admin', success: true);
         $this->assertStringContainsString('text-input_success', $success);
         $this->assertStringContainsString('aria-label="Очистить"', $success);
-        $this->assertStringNotContainsString('text-input_success', TextInput::drawInputMain(success: true, error: 'Ошибка'));
+        $this->assertStringNotContainsString('text-input_success', TextInput::drawUIInputsMain(success: true, error: 'Ошибка'));
     }
 
     public function testTagRemovableHasSeparateButton(): void
     {
-        $removable = Tag::drawTag(text: 'Статус: новый', icon: 'filter', close: true);
+        $removable = UITagsMain::drawUITagsMain(text: 'Статус: новый', icon: 'filter', close: true);
         $this->assertStringStartsWith('<span class="tag', trim($removable));
         $this->assertStringContainsString('tag_removable', $removable);
         $this->assertStringContainsString('#icon-filter', $removable);
         $this->assertStringContainsString('<button type="button" class="tag__close" data-sf-tag-remove aria-label="Удалить Статус: новый">', $removable);
 
         // по умолчанию — тег-кнопка, как раньше; close: false — без крестика
-        $this->assertStringStartsWith('<button type="button" class="tag', trim(Tag::drawTag(text: 'Фильтр')));
-        $this->assertStringNotContainsString('#icon-close', Tag::drawTag(text: 'Фильтр', close: false));
+        $this->assertStringStartsWith('<button type="button" class="tag', trim(UITagsMain::drawUITagsMain(text: 'Фильтр')));
+        $this->assertStringNotContainsString('#icon-close', UITagsMain::drawUITagsMain(text: 'Фильтр', close: false));
     }
 
     public function testToggleLabelAndDisabled(): void
     {
-        $html = Toggle::drawSwitchToggle(text: 'Активность', attributes: ['disabled' => 'disabled', 'name' => 'active']);
+        $html = Toggle::drawUISwitchesToggle(text: 'Активность', attributes: ['disabled' => 'disabled', 'name' => 'active']);
 
         // подпись внутри label: имя переключателя
         $this->assertMatchesRegularExpression('#^<label class="toggle[^"]*toggle_disabled">.*Активность</span>\s*</label>$#s', trim($html));
@@ -366,16 +366,16 @@ class UiAdminComponentsTest extends Unit
     {
         $this->assertStringContainsString('role="alertdialog"', Modal::drawBaseModalMain('confirm', 'Удалить?', alert: true));
         $this->assertStringContainsString('role="dialog"', Modal::drawBaseModalMain('info', 'Информация'));
-        $this->assertStringContainsString('btn-state_success', Button::drawButtonMain(text: 'Готово', state: ButtonMainState::Success));
-        $this->assertStringContainsString('btn-state_error', Button::drawButtonMain(text: 'Ошибка', state: ButtonMainState::Error));
+        $this->assertStringContainsString('btn-state_success', Button::drawUIButtonsMain(text: 'Готово', state: UIButtonsMainState::Success));
+        $this->assertStringContainsString('btn-state_error', Button::drawUIButtonsMain(text: 'Ошибка', state: UIButtonsMainState::Error));
     }
 
     public function testLoader(): void
     {
-        $html = LoaderIcon::drawLoaderMain(LoaderMainSize::Large, label: 'Сохранение');
+        $html = LoaderIcon::drawUILoadersMain(UILoadersMainSize::Large, label: 'Сохранение');
         $this->assertStringContainsString('class="loader loader_size_l loader_style_primary loader-theme_light"', $html);
         $this->assertStringContainsString('role="status" aria-label="Сохранение"', $html);
         $this->assertStringContainsString('<span class="loader__ring" aria-hidden="true"></span>', $html);
-        $this->assertStringContainsString('loader_static', LoaderIcon::drawLoaderMain(animation: false));
+        $this->assertStringContainsString('loader_static', LoaderIcon::drawUILoadersMain(animation: false));
     }
 }

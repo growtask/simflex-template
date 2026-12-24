@@ -10,7 +10,7 @@ use Simflex\Blog\Layout\Components\Blog\BlogAction\BlogActionPromo\BlogActionPro
 use Simflex\Blog\Layout\Components\Blog\BlogAction\BlogActionPromo\Layout as Promo;
 use Simflex\Blog\Layout\Components\Blog\BlogInteractive\BlogInteractiveAccordion\Layout as Accordion;
 use Simflex\Blog\Layout\Components\Blog\BlogInteractive\BlogInteractiveTabs\Layout as Tabs;
-use Simflex\Core\Layout\Components\UI\Navigation\NavigationContents\Layout as Navigation;
+use Simflex\Core\Layout\Components\UI\UINavigation\UINavigationContents\Layout as Navigation;
 
 /**
  * Блоки статьи Blog, часть 9d: интерактивные блоки и действия
@@ -37,11 +37,11 @@ class BlogInteractiveActionTest extends Unit
     public function testNavigationToggleAndLinks(): void
     {
         $links = [['text' => 'Раздел', 'href' => '#a'], ['text' => 'Другой', 'href' => '#b']];
-        $open = Navigation::drawNavigationContents($links, 'Оглавление');
+        $open = Navigation::drawUINavigationContents($links, 'Оглавление');
         $this->assertStringContainsString('data-navigation-contents-toggle', $open);
         $this->assertStringContainsString('Скрыть', $open);
         $this->assertStringContainsString('href="#a"', $open);
-        $closed = Navigation::drawNavigationContents($links, 'Оглавление', false);
+        $closed = Navigation::drawUINavigationContents($links, 'Оглавление', false);
         $this->assertStringContainsString('Показать', $closed);
         $this->assertStringContainsString('hidden', $closed);
     }
