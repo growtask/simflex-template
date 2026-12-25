@@ -61,6 +61,16 @@ class MailerTest extends Unit
         $this->assertSame("Здравствуйте, Bob\nСтрока\nвторая", $transport->sent[0]->altBody);
     }
 
+    public function testTextAlternativeKeepsLinksAndSkipsStyles(): void
+    {
+        $html = '<head><title>Тема</title><style>p { color: red }</style></head><!--[if mso]><p>Outlook</p><![endif]-->'
+            . "<table><tr><td>Товары</td>\n<td>1&nbsp;200 &#8381;</td></tr></table>"
+            . '<img src="/logo.png" alt=""><img src="/a.png" alt="Наушники">'
+            . '<p><a href="https://site.test/a?b=1&amp;c=2">К заказу</a> <a href="tel:+7">+7</a></p>';
+
+        $this->assertSame("Товары 1 200 ₽\nНаушники К заказу https://site.test/a?b=1&c=2 +7", Mail::toText($html));
+    }
+
     public function testServiceFromContainerOrNewWithConfigTransport(): void
     {
         $this->setMailConfig(['transport' => MailerTestTransport::class]);

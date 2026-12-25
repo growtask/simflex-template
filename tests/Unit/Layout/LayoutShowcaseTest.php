@@ -89,8 +89,11 @@ class LayoutShowcaseTest extends Unit
         $keys = array_keys($components);
         $figmaKeys = array_keys(LayoutShowcase::getAllFigmaDocs());
         $this->assertSame(array_values(array_intersect($figmaKeys, $keys)), array_slice($keys, 0, count($figmaKeys)));
-        // без набора Figma: Placeholder* (не из Figma) и UISeparator
-        $this->assertSame('Parts/PartsPlaceholders/PartsPlaceholdersAvatar', $keys[count($figmaKeys)]);
+        // без набора Figma: кнопка и каркас писем, Placeholder* (не из Figma) и UISeparator
+        $this->assertSame(
+            ['Email/EmailParts/EmailPartsButton', 'Email/EmailParts/EmailPartsLayout', 'Parts/PartsPlaceholders/PartsPlaceholdersAvatar'],
+            array_slice($keys, count($figmaKeys), 3)
+        );
         $this->assertContains('UI/UISeparator', $keys);
         $this->assertSame('', $components['UI/UISeparator']['group']);
         // раздел фильтрует список
