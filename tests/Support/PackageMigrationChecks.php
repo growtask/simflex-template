@@ -33,6 +33,27 @@ trait PackageMigrationChecks
         }
     }
 
+    /**
+     * Установщик не копирует миграцию, если в сайте уже есть миграция с таким именем без номера. Другая миграция
+     * под тем же именем (например, шаблона сайта) значит, что миграция пакета никогда не установится
+     */
+    public function testNamesDoNotClashWithSiteMigrations(): void
+    {
+        $site = [];
+        foreach (glob(dirname(__DIR__, 2) . '/database/migrations/*.php') as $file) {
+            $site[preg_replace('/^\d+_/', '', basename($file))] = $file;
+        }
+        $this->assertNotEmpty($site);
+
+        $code = static fn(string $file): string => str_replace("\r\n", "\n", (string)file_get_contents($file));
+        foreach (glob($this->migrationDirectory() . '/*.php') as $file) {
+            $same = $site[preg_replace('/^\d+_/', '', basename($file))] ?? null;
+            if ($same !== null) {
+                $this->assertSame($code($same), $code($file), basename($file) . ': имя занято миграцией сайта ' . basename($same));
+            }
+        }
+    }
+
     public function testDownDropsWhatUpCreates(): void
     {
         foreach (glob($this->migrationDirectory() . '/*.php') as $file) {
